@@ -93,6 +93,9 @@ inConfig(Debian)(
 inScope(ThisScope.copy(task = Select(assembly.key)))(
   CommonSettings.assemblySettings ++
     Seq(
+      // Distinct release asset name (upstream: waves-ride-runner-all-*.jar). Scoped to the assembly task so the project
+      // name stays waves-ride-runner, which the Docker image and universal tarball rely on.
+      name      := "aint-ride-runner",
       mainClass := Some("com.aintcoin.ride.runner.entrypoints.AintRideRunnerWithPreparedStateApp")
     )
 )

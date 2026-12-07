@@ -57,7 +57,7 @@ inConfig(Compile)(
 // sbt 2 dropped inTask; this is its expansion.
 inScope(ThisScope.copy(task = Select(assembly.key)))(
   Seq(
-    name := "waves",
+    name := "aint",
     fullClasspath := {
       implicit val conv: xsbti.FileConverter = fileConverter.value
       val optional = (Optional / update).value.select(configurationFilter("optional")).map(f => toFileRef(f)).toSet
