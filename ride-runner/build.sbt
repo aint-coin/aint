@@ -1,6 +1,6 @@
 import sbtcompat.PluginCompat.toFileRef
 
-name        := "waves-ride-runner"
+name        := "aint-ride-runner"
 description := "Allows to execute RIDE code independently from Waves NODE"
 
 enablePlugins(
@@ -93,8 +93,7 @@ inConfig(Debian)(
 inScope(ThisScope.copy(task = Select(assembly.key)))(
   CommonSettings.assemblySettings ++
     Seq(
-      // Distinct release asset name (upstream: waves-ride-runner-all-*.jar). Scoped to the assembly task so the project
-      // name stays waves-ride-runner, which the Docker image and universal tarball rely on.
+      // The project is named aint-ride-runner, so CommonSettings.assemblyJarName yields aint-ride-runner-all-*.jar.
       name      := "aint-ride-runner",
       mainClass := Some("com.aintcoin.ride.runner.entrypoints.AintRideRunnerWithPreparedStateApp")
     )

@@ -92,7 +92,7 @@ package object settings {
         } else
           bc.toLowerCase
 
-      s"waves-$suffix"
+      s"aint-$suffix"
     }
 
     val osName = sys.props.get("os.name").map(_.toLowerCase)

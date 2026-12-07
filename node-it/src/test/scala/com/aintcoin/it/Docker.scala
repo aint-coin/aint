@@ -395,7 +395,7 @@ class Docker(
 
       // Docker do not allow updating ENV https://github.com/moby/moby/issues/8838 :(
       log.debug("Set new config directly in the entrypoint.sh script")
-      val shPath = "/usr/share/waves/bin/entrypoint.sh"
+      val shPath = "/usr/share/aint/bin/entrypoint.sh"
       val scriptCmd: Array[String] =
         Array("sh", "-c", s"sed -i 's|$${JAVA_OPTS}|$${JAVA_OPTS} $renderedConfig|' $shPath && cat $shPath")
 
@@ -592,7 +592,7 @@ object Docker {
   val BlockchainUpdatesExtension = "com.aintcoin.events.BlockchainUpdates"
 
   // Under the log directory: the install tree is not writable by the node user
-  private val ProfilerDir = Paths.get("/var/log/waves/profiler")
+  private val ProfilerDir = Paths.get("/var/log/aint/profiler")
   private val ProfilerPort  = 10001
 
   private val RunId = Option(System.getenv("RUN_ID")).getOrElse(DateTimeFormatter.ofPattern("MM-dd--HH_mm_ss").format(LocalDateTime.now()))

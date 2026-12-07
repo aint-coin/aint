@@ -108,7 +108,7 @@ inConfig(Universal)(
     packageName := s"aint-${version.value}",
     mappings += {
       implicit val conv: xsbti.FileConverter = fileConverter.value
-      toFileRef(baseDirectory.value / s"waves-sample.conf") -> "doc/waves.conf.sample"
+      toFileRef(baseDirectory.value / s"aint-sample.conf") -> "doc/aint.conf.sample"
     },
     javaOptions ++= Seq(
       // -J prefix is required by the bash script

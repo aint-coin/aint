@@ -15,7 +15,7 @@ import java.io.File
 
 @State(Scope.Benchmark)
 abstract class DBState extends ScorexLogging {
-  @Param(Array("waves.conf"))
+  @Param(Array("aint.conf"))
   var configFile = ""
 
   lazy val settings: AintSettings = Application.loadApplicationConfig(Some(new File(configFile)).filter(_.exists()))

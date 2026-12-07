@@ -32,11 +32,11 @@ It is highly recommended to read more about [Aint Node configuration](https://do
 
 ### The node runs as an unprivileged user
 
-The node process runs as `waves` (uid 999, gid 999), never as root. The container still starts as root so that `entrypoint.sh` can take ownership of `/var/lib/waves` and `/var/log/waves` - a bind-mounted host directory arrives with the host's ownership, unlike a named volume - and then drops to `waves` before starting the JVM. That chown runs whenever the directory or anything in it is not owned by `waves` (including data left root-owned by an older image) and is skipped otherwise, so nothing needs to be prepared by hand.
+The node process runs as `aint` (uid 999, gid 999), never as root. The container still starts as root so that `entrypoint.sh` can take ownership of `/var/lib/aint` and `/var/log/aint` - a bind-mounted host directory arrives with the host's ownership, unlike a named volume - and then drops to `aint` before starting the JVM. That chown runs whenever the directory or anything in it is not owned by `aint` (including data left root-owned by an older image) and is skipped otherwise, so nothing needs to be prepared by hand.
 
 Two things follow from it:
 
-- A config directory mounted at `/etc/waves` is left alone, so its files must be readable by uid 999. It is never chowned: it belongs to whoever runs the image.
+- A config directory mounted at `/etc/aint` is left alone, so its files must be readable by uid 999. It is never chowned: it belongs to whoever runs the image.
 - `docker run --user ...` is honoured as given. The entrypoint drops privileges only when it starts as root, so an explicit `--user` runs the node as that user and takes responsibility for the mounted directories' ownership.
 
 
@@ -45,10 +45,10 @@ Two things follow from it:
 1. The image supports Aint Node config customization. To change a config field use corresponding JVM options. JVM options can be sent to JVM using `JAVA_OPTS` environment variable. Please refer to ([complete configuration file](https://github.com/wavesplatform/Waves/blob/HEAD/node/src/main/resources/application.conf)) to get the full path of the configuration item you want to change.
 
     ```
-    docker run -v /docker/waves/waves-data:/var/lib/waves -v /docker/waves/waves-config:/etc/waves -p 6869:6869 -p 6862:6862 -e JAVA_OPTS="-Dwaves.rest-api.enable=yes -Dwaves.wallet.password=myWalletSuperPassword" -ti wavesplatform/wavesnode
+    docker run -v /docker/aint/aint-data:/var/lib/aint -v /docker/aint/aint-config:/etc/aint -p 6869:6869 -p 6862:6862 -e JAVA_OPTS="-Dwaves.rest-api.enable=yes -Dwaves.wallet.password=myWalletSuperPassword" -ti wavesplatform/wavesnode
     ```
 
-2. Aint Node is looking for a config in the directory `/etc/waves/waves.conf` which can be mounted using Docker volumes. For custom networks, correct configuration file must be provided when running container. If you use `CUSTOM` network and `/etc/waves/waves.conf` is NOT found Aint Node container will exit.
+2. Aint Node is looking for a config in the directory `/etc/aint/aint.conf` which can be mounted using Docker volumes. For custom networks, correct configuration file must be provided when running container. If you use `CUSTOM` network and `/etc/aint/aint.conf` is NOT found Aint Node container will exit.
 
 3. You can use custom config  to override or the whole configuration. For additional information about Docker volumes mapping please refer to `Managing data` item.
 
@@ -80,27 +80,27 @@ We recommend to store the blockchain state as well as Waves configuration on the
 1. Create a directory to store Waves data:
 
 ```
-mkdir -p /docker/waves
-mkdir /docker/waves/waves-data
-mkdir /docker/waves/waves-config
+mkdir -p /docker/aint
+mkdir /docker/aint/aint-data
+mkdir /docker/aint/aint-config
 ```
 
 Once container is launched it will create:
 
-- three subdirectories in `/docker/waves/waves-data`:
+- three subdirectories in `/docker/aint/aint-data`:
 ```
-/docker/waves/waves-data/log    - Aint Node logs
-/docker/waves/waves-data/data   - Aint Blockchain state
-/docker/waves/waves-data/wallet - Waves Wallet data
+/docker/aint/aint-data/log    - Aint Node logs
+/docker/aint/aint-data/data   - Aint Blockchain state
+/docker/aint/aint-data/wallet - Waves Wallet data
 ```
-- `/docker/waves/waves-config/waves.conf` - default Waves config
+- `/docker/aint/aint-config/aint.conf` - default Waves config
 
 
 3. If you already have Aint Node configuration/data - place it in the corresponding directories
 
 4. Add the appropriate arguments to ```docker run``` command: 
 ```
-docker run -v /docker/waves/waves-data:/var/lib/waves -v /docker/waves/waves-config:/etc/waves -e AINT_NETWORK=stagenet -e AINT_WALLET_PASSWORD=myWalletSuperPassword -ti wavesplatform/wavesnode
+docker run -v /docker/aint/aint-data:/var/lib/aint -v /docker/aint/aint-config:/etc/aint -e AINT_NETWORK=stagenet -e AINT_WALLET_PASSWORD=myWalletSuperPassword -ti wavesplatform/wavesnode
 ```
 
 ### Blockchain state
@@ -120,11 +120,11 @@ You can speed this process up by downloading a compressed blockchain state from 
 
 **Example:**
 ```
-mkdir -p /docker/waves/waves-data
+mkdir -p /docker/aint/aint-data
 
-wget -qO- http://blockchain-stagenet.wavesnodes.com/blockchain_last.tar --show-progress | tar -xvf - -C /docker/waves/waves-data
+wget -qO- http://blockchain-stagenet.wavesnodes.com/blockchain_last.tar --show-progress | tar -xvf - -C /docker/aint/aint-data
 
-docker run -v /docker/waves/waves-data:/var/lib/waves -e AINT_NETWORK=stagenet -e AINT_WALLET_PASSWORD=myWalletSuperPassword -ti wavesplatform/wavesnode
+docker run -v /docker/aint/aint-data:/var/lib/aint -e AINT_NETWORK=stagenet -e AINT_WALLET_PASSWORD=myWalletSuperPassword -ti wavesplatform/wavesnode
 ```
 
 ### Network Ports
@@ -141,7 +141,7 @@ Below command will launch a container:
 - Ports `6868` and `6870` mapped from the host to the container
 
 ```
-docker run -v /docker/waves/waves-data:/var/lib/waves -v /docker/waves/waves-config:/etc/waves -p 6870:6870 -p 6868:6868 -e JAVA_OPTS="-Dwaves.network.declared-address=0.0.0.0:6868 -Dwaves.rest-api.port=6870 -Dwaves.rest-api.bind-address=0.0.0.0 -Dwaves.rest-api.enable=yes" -e AINT_WALLET_PASSWORD=myWalletSuperPassword -e AINT_NETWORK=stagenet -ti wavesplatform/wavesnode
+docker run -v /docker/aint/aint-data:/var/lib/aint -v /docker/aint/aint-config:/etc/aint -p 6870:6870 -p 6868:6868 -e JAVA_OPTS="-Dwaves.network.declared-address=0.0.0.0:6868 -Dwaves.rest-api.port=6870 -Dwaves.rest-api.bind-address=0.0.0.0 -Dwaves.rest-api.enable=yes" -e AINT_WALLET_PASSWORD=myWalletSuperPassword -e AINT_NETWORK=stagenet -ti wavesplatform/wavesnode
 ```
 
 Check that REST API is up by navigating to the following URL from the host side:
@@ -150,11 +150,11 @@ http://localhost:6870/api-docs/index.html
 ### Extensions
 You can run custom extensions in this way:
 1. Copy all lib/*.jar files from extension to any directory, lets say `plugins`
-2. Add extension class to configuration file, lets say `local.conf`, located in `config` directory containing also `waves.conf`:
+2. Add extension class to configuration file, lets say `local.conf`, located in `config` directory containing also `aint.conf`:
 ```hocon
 waves.extensions += com.johndoe.WavesExtension
 ```
-3. Run `docker run -v "$(pwd)/plugins:/usr/share/waves/lib/plugins" -v "$(pwd)/config:/etc/waves" -i wavesplatform/wavesnode`
+3. Run `docker run -v "$(pwd)/plugins:/usr/share/aint/lib/plugins" -v "$(pwd)/config:/etc/aint" -i wavesplatform/wavesnode`
 
 ## Waves private node
 
@@ -192,7 +192,7 @@ The node is configured with:
       Account address:     3M4qwDomRabJKLZxuXhwfqLApQkU592nWxF
   ```
 
-Full node configuration is available on Github in `waves.custom.conf`: https://github.com/wavesplatform/Waves/blob/HEAD/docker/private/waves.custom.conf
+Full node configuration is available on Github in `aint.custom.conf`: https://github.com/wavesplatform/Waves/blob/HEAD/docker/private/aint.custom.conf
 
 ### Image tags
 

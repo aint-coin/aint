@@ -7,8 +7,8 @@ Reference implementation of the [Waves](https://waves.tech) blockchain node: tra
 The recommended way is the container image published to [Docker Hub](https://hub.docker.com/r/wavesplatform/wavesnode) with every release:
 
 ```bash
-docker run -d --name waves-node \
-  -v waves-data:/var/lib/waves \
+docker run -d --name aint-node \
+  -v aint-data:/var/lib/aint \
   -e AINT_NETWORK=mainnet \
   -e AINT_WALLET_PASSWORD=<password> \
   -p 6868:6868 -p 127.0.0.1:6869:6869 \
@@ -18,11 +18,11 @@ docker run -d --name waves-node \
 - Tags: `latest` (latest stable release) and `X.Y.Z` (specific version).
 - `AINT_NETWORK`: `mainnet`, `testnet` or `stagenet`. The peer-to-peer port is `6868` on Mainnet, `6863` on Testnet, `6862` on Stagenet.
 - `6869` is the REST API; keep it bound to localhost or behind a proxy.
-- A custom config can be mounted at `/etc/waves/waves.conf`; individual settings can be overridden with `JAVA_OPTS="-Dwaves.<path>=<value>"`.
+- A custom config can be mounted at `/etc/aint/aint.conf`; individual settings can be overridden with `JAVA_OPTS="-Dwaves.<path>=<value>"`.
 
 All image options (environment variables, volumes, extensions, private network image) are described in [docker/README.md](docker/README.md).
 
-Alternatively, run the `waves-all-*.jar` from [releases](https://github.com/wavesplatform/Waves/releases) on JDK 17 or newer: `java -jar waves-all-X.Y.Z.jar waves.conf` (start from [node/waves-sample.conf](node/waves-sample.conf)). See [how to install a node](https://docs.waves.tech/en/waves-node/how-to-install-a-node/how-to-install-a-node).
+Alternatively, run the `aint-all-*.jar` from [releases](https://github.com/wavesplatform/Waves/releases) on JDK 17 or newer: `java -jar aint-all-X.Y.Z.jar aint.conf` (start from [node/aint-sample.conf](node/aint-sample.conf)). See [how to install a node](https://docs.waves.tech/en/waves-node/how-to-install-a-node/how-to-install-a-node).
 
 A fresh node downloads and verifies the whole chain. To speed this up, see [synchronizing the blockchain](https://docs.waves.tech/en/waves-node/options-for-getting-actual-blockchain/).
 
@@ -37,9 +37,9 @@ A fresh node downloads and verifies the whole chain. To speed this up, see [sync
 Requires JDK 17 and [sbt](https://www.scala-sbt.org/download/).
 
 ```bash
-sbt node/assembly        # fat jar: target/out/jvm/u/node/waves-all-*.jar
+sbt node/assembly        # fat jar: target/out/jvm/u/node/aint-all-*.jar
 sbt packageAll           # jars, deb packages and the docker build context
-sbt stageForDocker && docker build -t waves-node docker   # local image
+sbt stageForDocker && docker build -t aint-node docker   # local image
 ```
 
 ## Testing

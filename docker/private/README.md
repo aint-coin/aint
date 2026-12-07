@@ -34,4 +34,4 @@ The node is configured with:
       Account address:     3M4qwDomRabJKLZxuXhwfqLApQkU592nWxF
   ```
 
-Full node configuration is available on Github in `waves.custom.conf`: https://github.com/wavesplatform/Waves/blob/HEAD/docker/private/waves.custom.conf
+Full node configuration is available on Github in `aint.custom.conf`: https://github.com/wavesplatform/Waves/blob/HEAD/docker/private/aint.custom.conf
