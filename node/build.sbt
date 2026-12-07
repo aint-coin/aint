@@ -105,7 +105,7 @@ linuxScriptReplacements += ("network" -> network.value.toString)
 inConfig(Universal)(
   Seq(
     maintainer  := "com.aintcoin",
-    packageName := s"waves-${version.value}",
+    packageName := s"aint-${version.value}",
     mappings += {
       implicit val conv: xsbti.FileConverter = fileConverter.value
       toFileRef(baseDirectory.value / s"waves-sample.conf") -> "doc/waves.conf.sample"
@@ -128,9 +128,9 @@ inConfig(Universal)(
 
 inConfig(Linux)(
   Seq(
-    packageSummary     := "Waves node",
-    packageDescription := "Waves node",
-    name               := s"waves${network.value.packageSuffix}",
+    packageSummary     := "Aint node",
+    packageDescription := "Aint node",
+    name               := s"aint${network.value.packageSuffix}",
     normalizedName     := name.value,
     packageName        := normalizedName.value
   )
