@@ -1,0 +1,673 @@
+package com.aintcoin.generator
+
+import cats.Show
+import com.typesafe.scalalogging.Logger
+import com.aintcoin.account.{Address, KeyPair, SeedKeyPair}
+import com.aintcoin.common.state.ByteStr
+import com.aintcoin.common.utils.EitherExt2.explicitGet
+import com.aintcoin.common.utils.Base58
+import com.aintcoin.generator.config.ConfigReaders
+import com.aintcoin.generator.utils.{Gen, Universe}
+import com.aintcoin.lang.ValidationError
+import com.aintcoin.lang.v1.compiler.Terms
+import com.aintcoin.lang.v1.estimator.ScriptEstimator
+import com.aintcoin.state.DataEntry.{MaxValueSize, Type}
+import com.aintcoin.state.{BinaryDataEntry, BooleanDataEntry, IntegerDataEntry, StringDataEntry}
+import com.aintcoin.transaction.*
+import com.aintcoin.transaction.Asset.{IssuedAsset, Waves}
+import com.aintcoin.transaction.TransactionType
+import com.aintcoin.transaction.assets.*
+import com.aintcoin.transaction.assets.exchange.*
+import com.aintcoin.transaction.lease.{LeaseCancelTransaction, LeaseTransaction}
+import com.aintcoin.transaction.smart.script.ScriptCompiler
+import com.aintcoin.transaction.smart.{InvokeScriptTransaction, SetScriptTransaction}
+import com.aintcoin.transaction.transfer.*
+import com.aintcoin.transaction.transfer.MassTransferTransaction.ParsedTransfer
+import com.aintcoin.utils.NTP
+import org.slf4j.LoggerFactory
+import org.web3j.crypto.Bip32ECKeyPair
+import pureconfig.ConfigReader
+
+import java.nio.file.{Files, Paths}
+import java.util.UUID
+import java.util.concurrent.ThreadLocalRandom
+import scala.concurrent.duration.*
+import scala.reflect.ClassTag
+import scala.util.Random
+import scala.util.Random.*
+
+//noinspection ScalaStyle, TypeAnnotation
+class NarrowTransactionGenerator(
+    settings: NarrowTransactionGenerator.Settings,
+    preconditions: NarrowTransactionGenerator.Preconditions,
+    accounts: Seq[SeedKeyPair],
+    estimator: ScriptEstimator,
+    override val initial: Seq[Transaction],
+    override val tailInitial: Seq[Transaction]
+) extends TransactionGenerator {
+  import NarrowTransactionGenerator.*
+
+  private val log     = Logger(LoggerFactory.getLogger(getClass))
+  private val typeGen = DistributedRandomGenerator(settings.probabilities)
+
+  private def correctVersion(v: TxVersion): TxVersion =
+    if (settings.protobuf) (v + 1).toByte
+    else v
+
+  override def next(): Iterator[Transaction] = generate(settings.transactions).iterator
+
+  private def generate(n: Int): Seq[Transaction] = {
+    val now = System.currentTimeMillis()
+
+    val generated = (0 until (n * 1.2).toInt).foldLeft(
+      (
+        Seq.empty[Transaction],
+        preconditions.tradeAsset.fold(Seq.empty[IssueTransaction])(Seq(_)),
+        preconditions.tradeAsset.fold(Seq.empty[IssueTransaction])(Seq(_)),
+        Universe.Leases,
+        Seq.empty[CreateAliasTransaction]
+      )
+    ) { case ((allTxsWithValid, validIssueTxs, reissuableIssueTxs, activeLeaseTransactions, aliases), i) =>
+      val timestamp = now + i
+
+      val tx: Option[Transaction] = typeGen.getRandom match {
+        case TransactionType.Issue =>
+          val sender      = randomFrom(accounts).get
+          val name        = random.nextString(5)
+          val description = random.nextString(5)
+          val reissuable  = random.nextBoolean()
+          val amount      = 100000000L + Random.nextInt(Int.MaxValue)
+          Some(
+            TxHelpers.issue(
+              version = correctVersion(TxVersion.V2),
+              issuer = sender,
+              name = name,
+              description = description,
+              amount = amount,
+              decimals = Random.nextInt(9).toByte,
+              reissuable = reissuable,
+              script = None,
+              fee = 100400000L
+            )
+          )
+
+        case TransactionType.Transfer =>
+          (
+            for {
+              (sender, asset) <- randomSenderAndAsset(validIssueTxs)
+              useAlias = random.nextBoolean()
+              recipient <- if (useAlias && aliases.nonEmpty) randomFrom(aliases).map(_.alias) else randomFrom(accounts).map(_.toAddress)
+              tx <- logOption(
+                TransferTransaction
+                  .create(
+                    correctVersion(TxVersion.V2),
+                    sender.publicKey,
+                    recipient,
+                    Asset.fromCompatId(asset),
+                    Random.nextInt(100),
+                    Waves,
+                    500000L,
+                    createAttachment(),
+                    timestamp,
+                    Proofs.empty
+                  )
+                  .map(_.signWith(sender.privateKey))
+              )
+            } yield tx
+          ).logNone("There is no issued assets, may be you need to increase issue transaction's probability or pre-configure them")
+
+        case TransactionType.Reissue =>
+          (
+            for {
+              assetTx <- randomFrom(reissuableIssueTxs) orElse randomFrom(Universe.IssuedAssets.filter(_.reissuable))
+              sender  <- accountByAddress(assetTx.sender.toAddress.toString)
+            } yield TxHelpers
+              .reissue(
+                IssuedAsset(assetTx.id()),
+                version = correctVersion(TxVersion.V2),
+                sender = sender,
+                amount = Random.nextInt(Int.MaxValue),
+                fee = 100400000L
+              )
+          ).logNone("There is no reissuable assets, may be you need to increase issue transaction's probability or pre-configure them")
+
+        case TransactionType.Burn =>
+          (
+            for {
+              assetTx <- randomFrom(validIssueTxs).orElse(randomFrom(Universe.IssuedAssets))
+              sender  <- accountByAddress(assetTx.sender.toAddress.toString)
+            } yield TxHelpers.burn(
+              version = correctVersion(TxVersion.V2),
+              sender = sender,
+              asset = IssuedAsset(assetTx.id()),
+              amount = Random.nextInt(1000),
+              fee = 500000L
+            )
+          ).logNone("There is no issued assets, may be you need to increase issue transaction's probability or pre-configure them")
+
+        case TransactionType.Exchange =>
+          (
+            for {
+              matcher <- randomFrom(accounts)
+              seller  <- randomFrom(accounts)
+              buyer   <- randomFrom(accounts)
+              pair    <- preconditions.tradeAsset.map(a => AssetPair(Waves, IssuedAsset(a.id())))
+              delta = random.nextLong(10000)
+              sellOrder = Order
+                .sell(
+                  Order.V2,
+                  seller,
+                  matcher.publicKey,
+                  pair,
+                  10000000 + delta,
+                  10,
+                  timestamp,
+                  timestamp + 30.days.toMillis,
+                  300000L
+                )
+                .explicitGet()
+              buyOrder = Order
+                .buy(
+                  Order.V2,
+                  buyer,
+                  matcher.publicKey,
+                  pair,
+                  10000000 + delta,
+                  10 + random.nextLong(10),
+                  timestamp,
+                  timestamp + 1.day.toMillis,
+                  300000L
+                )
+                .explicitGet()
+            } yield TxHelpers.exchange(buyOrder, sellOrder, matcher, 10000000L + delta, 10, 300000L, 300000L, 700000L, timestamp)
+          ).logNone("Can't define seller/matcher/buyer of transaction, check your configuration")
+
+        case TransactionType.Lease =>
+          (
+            for {
+              sender <- randomFrom(accounts)
+              useAlias = random.nextBoolean()
+              recipient <- (if (useAlias && aliases.nonEmpty) randomFrom(aliases.filter(_.sender != sender)).map(_.alias)
+                            else randomFrom(accounts.filter(_ != sender).map(_.toAddress))) orElse Some(preconditions.leaseRecipient.toAddress)
+              tx <- logOption(
+                LeaseTransaction
+                  .create(correctVersion(TxVersion.V2), sender.publicKey, recipient, random.nextLong(1, 100), 500000L, timestamp, Proofs.empty)
+                  .map(_.signWith(sender.privateKey))
+              )
+            } yield tx
+          ).logNone("Can't define recipient of transaction, check your configuration")
+
+        case TransactionType.LeaseCancel =>
+          (
+            for {
+              lease  <- activeLeaseTransactions.headOption
+              sender <- accountByAddress(lease.sender.toAddress.toString)
+              tx <- logOption(
+                LeaseCancelTransaction
+                  .create(2.toByte, sender.publicKey, lease.id(), 500000L, timestamp, Proofs.empty)
+                  .map(_.signWith(sender.privateKey))
+              )
+            } yield tx
+          ).logNone("There is no active lease transactions, may be you need to increase lease transaction's probability")
+
+        case TransactionType.CreateAlias =>
+          val sender      = randomFrom(accounts).get
+          val aliasString = NarrowTransactionGenerator.generateAlias()
+          Some(TxHelpers.createAlias(aliasString, sender, 500000L, correctVersion(TxVersion.V2)))
+
+        case TransactionType.MassTransfer =>
+          (
+            for {
+              (sender, asset) <- randomSenderAndAsset(validIssueTxs)
+              transferCount = random.nextInt(MassTransferTransaction.MaxTransferCount)
+              transfers = for (_ <- 0 until transferCount) yield {
+                val useAlias  = random.nextBoolean()
+                val recipient = if (useAlias && aliases.nonEmpty) randomFrom(aliases).map(_.alias).get else randomFrom(accounts).get.toAddress
+                val amount    = 1000 / (transferCount + 1)
+                ParsedTransfer(recipient, TxNonNegativeAmount.unsafeFrom(amount))
+              }
+              tx <- logOption(
+                MassTransferTransaction
+                  .create(
+                    correctVersion(TxVersion.V1),
+                    sender.publicKey,
+                    Asset.fromCompatId(asset),
+                    transfers.toList,
+                    100000L + 50000L * transferCount + 400000L,
+                    timestamp,
+                    createAttachment(),
+                    Proofs.empty
+                  )
+                  .map(_.signWith(sender.privateKey))
+              )
+            } yield tx
+          ).logNone("There is no issued assets, may be you need to increase issue transaction's probability or pre-configure them")
+
+        case TransactionType.Data =>
+          val sender = randomFrom(accounts).get
+          val count  = random.nextInt(10)
+
+          val data = for {
+            _ <- 0 until count
+            etype = random.nextInt(Type.maxId)
+          } yield etype match {
+            case t if t == Type.Integer.id => IntegerDataEntry(Random.nextString(10), random.nextLong)
+            case t if t == Type.Boolean.id => BooleanDataEntry(Random.nextString(10), random.nextBoolean)
+            case t if t == Type.String.id  => StringDataEntry(Random.nextString(10), random.nextLong.toString)
+            case t if t == Type.Binary.id =>
+              val size = random.nextInt(MaxValueSize + 1)
+              val b    = new Array[Byte](size)
+              random.nextBytes(b)
+              BinaryDataEntry(Random.nextString(10), ByteStr(b))
+          }
+          val size = 128 + data.map(_.toBytes.length).sum
+          val fee  = 500000L * (size / 1024 + 1)
+          Some(TxHelpers.data(sender, data, fee))
+
+        case TransactionType.SponsorFee =>
+          (
+            for {
+              assetTx <- randomFrom(validIssueTxs).orElse(randomFrom(Universe.IssuedAssets))
+              sender  <- accountByAddress(assetTx.sender.toAddress.toString)
+              tx <- logOption(
+                SponsorFeeTransaction
+                  .create(
+                    correctVersion(TxVersion.V1),
+                    sender.publicKey,
+                    IssuedAsset(assetTx.id()),
+                    Some(Random.nextInt(1000).toLong),
+                    100400000L,
+                    timestamp,
+                    Proofs.empty
+                  )
+                  .map(_.signWith(sender.privateKey))
+              )
+            } yield tx
+          ).logNone("There is no issued assets, may be you need to increase issue transaction's probability or pre-configure them")
+
+        case TransactionType.InvokeScript =>
+          val script   = randomFrom(settings.scripts).get
+          val function = randomFrom(script.functions).get
+          val sender   = randomFrom(accounts).get
+          val data = for {
+            ScriptSettings.Function.Arg(argType, value) <- function.args
+          } yield argType.toLowerCase match {
+            case "integer" => Terms.CONST_LONG(value.toLong)
+            case "string" =>
+              if (value.equals("random")) {
+                Terms.CONST_STRING(random.nextString(20)).explicitGet()
+              } else
+                Terms.CONST_STRING(value).explicitGet()
+            case "boolean" => Terms.CONST_BOOLEAN(value.toBoolean)
+            case "binary"  => Terms.CONST_BYTESTR(ByteStr.decodeBase58(value).get).explicitGet()
+          }
+
+          val asset = randomFrom(Universe.IssuedAssets.filter(a => script.paymentAssets.contains(a.name.toStringUtf8)))
+            .fold(Waves: Asset)(tx => IssuedAsset(tx.id()))
+
+          Some(
+            TxHelpers.invoke(
+              GeneratorSettings.toKeyPair(script.dappAccount).toAddress,
+              Some(function.name).filter(_.nonEmpty),
+              data,
+              Seq(InvokeScriptTransaction.Payment(random.nextInt(100) + 1, asset)),
+              sender,
+              5300000L,
+              Waves,
+              correctVersion(TxVersion.V1)
+            )
+          )
+
+        case TransactionType.Ethereum =>
+          import EthTxGenerator.Arg
+
+          val script   = randomFrom(settings.scripts).get
+          val function = randomFrom(script.functions).get
+          val sender   = randomFrom(accounts).get
+          val ethArgs = for {
+            ScriptSettings.Function.Arg(argType, value) <- function.args
+          } yield argType.toLowerCase match {
+            case "integer" | "int" | "long" | "int64" | "uint64" => Arg.Integer(value.toLong)
+            case "bigint" | "int256" | "uint256"                 => Arg.BigInteger(BigInt(Base58.decode(value)))
+            case "string"                                        => Arg.Str(value)
+            case "boolean" | "bool"                              => Arg.Bool(value.toBoolean)
+            case "binary"                                        => Arg.Bytes(ByteStr(Base58.decode(value)))
+          }
+
+          val asset = randomFrom(Universe.IssuedAssets.filter(a => script.paymentAssets.contains(a.name.toStringUtf8)))
+            .fold(Waves: Asset)(tx => IssuedAsset(tx.id()))
+
+          logOption(
+            Right(
+              EthTxGenerator.generateEthInvoke(
+                Bip32ECKeyPair.generateKeyPair(sender.seed),
+                GeneratorSettings.toKeyPair(script.dappAccount).toAddress,
+                function.name,
+                ethArgs,
+                Seq(InvokeScriptTransaction.Payment(random.nextInt(5000), asset))
+              )
+            )
+          )
+
+        case TransactionType.SetScript =>
+          for {
+            sender <- randomFrom(preconditions.setScriptAccounts)
+            script = Gen.script(complexity = false, estimator)
+            tx <- logOption(
+              SetScriptTransaction
+                .create(
+                  correctVersion(TxVersion.V1),
+                  sender.publicKey,
+                  Some(script),
+                  1400000L + random.nextLong(100),
+                  timestamp,
+                  Proofs.empty
+                )
+                .map(_.signWith(sender.privateKey))
+            )
+          } yield tx
+
+        case _ => ???
+      }
+
+      (
+        tx.fold(allTxsWithValid)(tx => allTxsWithValid :+ tx),
+        tx match {
+          case Some(tx: IssueTransaction) => validIssueTxs :+ tx
+          case _                          => validIssueTxs
+        },
+        tx match {
+          case Some(tx: IssueTransaction) if tx.reissuable    => reissuableIssueTxs :+ tx
+          case Some(tx: ReissueTransaction) if !tx.reissuable => reissuableIssueTxs.filter(_.id() != tx.id())
+          case _                                              => reissuableIssueTxs
+        },
+        tx match {
+          case Some(tx: LeaseTransaction)       => activeLeaseTransactions :+ tx
+          case Some(tx: LeaseCancelTransaction) => activeLeaseTransactions.filter(_.id() != tx.leaseId)
+          case _                                => activeLeaseTransactions
+        },
+        tx match {
+          case Some(tx: CreateAliasTransaction) => aliases :+ tx
+          case _                                => aliases
+        }
+      )
+    }
+
+    Universe.Leases = generated._4
+
+    log.trace(s"Distribution:\n${generated._1.groupBy(_.getClass).view.mapValues(_.size).mkString("\t", "\n\t", "")}")
+
+    generated._1
+  }
+
+  private def createAttachment(): ByteStr = {
+    if (random.nextBoolean()) ByteStr.empty
+    else ByteStr(Array.fill(random.nextInt(100))(random.nextInt().toByte))
+  }
+
+  private def logOption[T <: Transaction](txE: Either[ValidationError, T])(implicit m: ClassTag[T]): Option[T] = {
+    txE match {
+      case Left(e) =>
+        log.warn(s"${m.runtimeClass.getName}: ${e.toString}")
+        None
+      case Right(tx) => Some(tx)
+    }
+  }
+
+  private def accountByAddress(address: String): Option[KeyPair] =
+    accounts
+      .find(_.toAddress.toString == address)
+
+  private def randomSenderAndAsset(issueTxs: Seq[IssueTransaction]): Option[(KeyPair, Option[ByteStr])] =
+    if (random.nextBoolean()) {
+      (randomFrom(issueTxs) orElse randomFrom(Universe.IssuedAssets)).map { issue =>
+        val pk = accounts.find(_.publicKey == issue.sender).get
+        (pk, Some(issue.id()))
+      }
+    } else randomFrom(accounts).map((_, None))
+
+  private implicit class OptionExt[A](opt: Option[A]) {
+    def logNone(msg: => String): Option[A] =
+      opt match {
+        case None =>
+          log.warn(msg)
+          None
+        case Some(_) => opt
+      }
+  }
+}
+
+object NarrowTransactionGenerator extends ConfigReaders {
+
+  final case class ScriptSettings(
+      dappAccount: String,
+      paymentAssets: Set[String],
+      functions: Seq[ScriptSettings.Function],
+      scriptFile: Option[String]
+  ) derives ConfigReader {
+    def dappAccountKP: SeedKeyPair = GeneratorSettings.toKeyPair(dappAccount)
+    def dappAddress: Address       = dappAccountKP.toAddress
+  }
+  object ScriptSettings {
+    final case class Function(name: String, args: Seq[Function.Arg]) derives ConfigReader
+    object Function {
+      final case class Arg(`type`: String, value: String) derives ConfigReader
+    }
+  }
+
+  final case class SetScriptSettings(
+      richAccount: String,
+      accounts: SetScriptSettings.Accounts,
+      assets: SetScriptSettings.Assets
+  ) derives ConfigReader
+
+  object SetScriptSettings {
+    final case class Accounts(balance: Long, scriptFile: String, repeat: Int) derives ConfigReader
+    final case class Assets(description: String, amount: Long, decimals: Int, reissuable: Boolean, scriptFile: String, repeat: Int)
+        derives ConfigReader
+  }
+
+  final case class Settings(
+      transactions: Int,
+      probabilities: Map[TransactionType, Double],
+      scripts: Seq[ScriptSettings],
+      setScript: Option[SetScriptSettings],
+      protobuf: Boolean
+  ) derives ConfigReader
+
+  object Settings {
+    implicit val toPrintable: Show[Settings] = { x =>
+      import x.*
+      s"""transactions per iteration: $transactions
+         |probabilities:
+         |  ${probabilities.mkString("\n  ")}""".stripMargin
+    }
+  }
+
+  final case class Preconditions(
+      leaseRecipient: KeyPair,
+      tradeAsset: Option[IssueTransaction],
+      setScriptAccounts: Seq[KeyPair],
+      setScriptAssets: Seq[IssueTransaction]
+  )
+
+  private val minAliasLength = 4
+  private val maxAliasLength = 30
+  private val aliasAlphabet  = "-.0123456789@_abcdefghijklmnopqrstuvwxyz".toVector
+
+  def generateAlias(): String = {
+    val len = Random.nextInt(maxAliasLength - minAliasLength) + minAliasLength
+    Random.shuffle(aliasAlphabet).take(len).mkString
+  }
+
+  private def random = ThreadLocalRandom.current
+
+  private def randomFrom[T](c: Seq[T]): Option[T] = if (c.nonEmpty) Some(c(random.nextInt(c.size))) else None
+
+  def apply(settings: Settings, accounts: Seq[SeedKeyPair], time: NTP, estimator: ScriptEstimator): NarrowTransactionGenerator = {
+
+    val (setScriptInitTxs, setScriptTailInitTxs, setScriptAccounts, setScriptAssets) =
+      if (
+        settings.probabilities
+          .get(TransactionType.SetScript)
+          .exists(_ > 0) || settings.probabilities.get(TransactionType.SetAssetScript).exists(_ > 0)
+      ) {
+        require(settings.setScript.isDefined, "SetScript and SetAssetScript generations require additional settings [set-script]")
+
+        val accountsSettings = settings.setScript.get.accounts
+        val assetsSettings   = settings.setScript.get.assets
+
+        val richAccount = GeneratorSettings.toKeyPair(settings.setScript.get.richAccount)
+
+        require(accountsSettings.repeat > 0, "[accounts.repeat] should be positive")
+        require(assetsSettings.repeat > 0, "[assets.repeat] should be positive")
+
+        val fee = 1500000L
+
+        val (accountInitTxs, accountTailInitTxs, accounts) =
+          ((1 to accountsSettings.repeat) foldLeft ((Seq.empty[Transaction], Seq.empty[Transaction], Seq.empty[KeyPair]))) {
+            case ((initTxs, tailInitTxs, accounts), _) =>
+              import accountsSettings.*
+
+              val account = GeneratorSettings.toKeyPair(s"${UUID.randomUUID().toString}")
+
+              val transferTx = TransferTransaction
+                .create(
+                  2.toByte,
+                  richAccount.publicKey,
+                  account.toAddress,
+                  Waves,
+                  balance,
+                  Waves,
+                  fee,
+                  ByteStr.empty,
+                  time.correctedTime(),
+                  Proofs.empty
+                )
+                .map(_.signWith(richAccount.privateKey))
+                .explicitGet()
+
+              val script = ScriptCompiler.compile(new String(Files.readAllBytes(Paths.get(scriptFile))), estimator).explicitGet()._1
+              val scriptTx = SetScriptTransaction
+                .create(TxVersion.V1, account.publicKey, Some(script), fee, time.correctedTime(), Proofs.empty)
+                .map(_.signWith(account.privateKey))
+                .explicitGet()
+
+              (initTxs :+ transferTx, tailInitTxs :+ scriptTx, accounts :+ account)
+          }
+
+        val assetTailInitTxs =
+          if (settings.probabilities.keySet.contains(TransactionType.SetAssetScript))
+            ((1 to assetsSettings.repeat) foldLeft Seq.empty[IssueTransaction]) { case (txs, i) =>
+              import assetsSettings.*
+
+              val issuer = randomFrom(accounts).get
+              val tx = TxHelpers.issue(
+                issuer,
+                amount,
+                decimals.toByte,
+                UUID.randomUUID().toString.take(16),
+                s"$description #$i",
+                100000000 + fee,
+                None,
+                reissuable,
+                time.correctedTime(),
+                TxVersion.V3
+              )
+              txs :+ tx
+            }
+          else Seq()
+
+        (accountInitTxs, accountTailInitTxs ++ assetTailInitTxs, accounts, assetTailInitTxs)
+      } else (Seq(), Seq(), Seq(), Seq())
+
+    val (tradeAsset, tradeTailInitTxs) = if (settings.probabilities.keySet.contains(TransactionType.Exchange)) {
+
+      val trader = randomFrom(accounts).get
+
+      val tradeAsset = TxHelpers.issue(
+        trader,
+        100000000,
+        2,
+        "TRADE",
+        "Waves DEX is the best exchange ever",
+        100400000L,
+        None,
+        true,
+        System.currentTimeMillis(),
+        TxVersion.V2
+      )
+
+      val tradeAssetDistribution: Seq[Transaction] = {
+        (accounts.toSet - trader).toSeq.map(acc => {
+          TxHelpers.transfer(
+            from = trader,
+            to = acc.toAddress,
+            asset = IssuedAsset(tradeAsset.id()),
+            amount = tradeAsset.quantity.value / accounts.size,
+            feeAsset = Waves,
+            fee = 900000,
+            attachment = ByteStr(Array.fill(random.nextInt(100))(random.nextInt().toByte))
+          )
+        })
+      }
+
+      (Some(tradeAsset), tradeAssetDistribution)
+    } else (None, Seq())
+
+    val leaseRecipient = GeneratorSettings.toKeyPair("lease recipient")
+
+    val fundEthereumAddresses = accounts.map { kp =>
+      import com.aintcoin.transaction.utils.EthConverters.*
+      val ethAccount = kp.toEthWavesAddress
+      TransferTransaction
+        .create(
+          TxVersion.V1,
+          accounts.head.publicKey,
+          ethAccount,
+          Waves,
+          100_0000_0000L,
+          Waves,
+          500000L,
+          ByteStr.empty,
+          System.currentTimeMillis(),
+          Proofs.empty
+        )
+        .map(_.signWith(accounts.head.privateKey))
+        .explicitGet()
+    }
+
+    val setPredefScripts = settings.scripts.collect {
+      case s if s.scriptFile.nonEmpty =>
+        val transferTx = TransferTransaction
+          .create(
+            2.toByte,
+            accounts.head.publicKey,
+            s.dappAddress,
+            Waves,
+            1_0000_000L,
+            Waves,
+            500000L,
+            ByteStr.empty,
+            time.correctedTime(),
+            Proofs.empty
+          )
+          .map(_.signWith(accounts.head.privateKey))
+          .explicitGet()
+
+        val script = ScriptCompiler.compile(new String(Files.readAllBytes(Paths.get(s.scriptFile.get))), estimator).explicitGet()._1
+        val scriptTx = SetScriptTransaction
+          .create(TxVersion.V1, s.dappAccountKP.publicKey, Some(script), 500000L, time.correctedTime(), Proofs.empty)
+          .map(_.signWith(s.dappAccountKP.privateKey))
+          .explicitGet()
+
+        Seq(transferTx, scriptTx)
+    }.flatten
+
+    val initialTxs     = fundEthereumAddresses ++ setPredefScripts ++ tradeAsset.fold(Seq.empty[Transaction])(Seq(_)) ++ setScriptInitTxs
+    val tailInitialTxs = tradeTailInitTxs ++ setScriptTailInitTxs
+    val preconditions  = Preconditions(leaseRecipient, tradeAsset, setScriptAccounts, setScriptAssets)
+
+    new NarrowTransactionGenerator(settings, preconditions, accounts, estimator, initialTxs, tailInitialTxs)
+  }
+}

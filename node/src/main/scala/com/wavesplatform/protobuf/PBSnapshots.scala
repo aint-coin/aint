@@ -1,17 +1,17 @@
 package com.wavesplatform.protobuf
 
 import com.google.protobuf.ByteString
-import com.wavesplatform.account.{Address, Alias, PublicKey}
-import com.wavesplatform.common.state.ByteStr
-import com.wavesplatform.common.utils.EitherExt2.*
-import com.wavesplatform.crypto.bls.BlsPublicKey
-import com.wavesplatform.lang.script.ScriptReader
+import com.aintcoin.account.{Address, Alias, PublicKey}
+import com.aintcoin.common.state.ByteStr
+import com.aintcoin.common.utils.EitherExt2.*
+import com.aintcoin.crypto.bls.BlsPublicKey
+import com.aintcoin.lang.script.ScriptReader
 import com.wavesplatform.protobuf.snapshot.TransactionStateSnapshot
 import com.wavesplatform.protobuf.snapshot.TransactionStateSnapshot.NewAsset
 import com.wavesplatform.protobuf.transaction.{PBAmounts, PBTransactions}
-import com.wavesplatform.state.*
-import com.wavesplatform.transaction.Asset.IssuedAsset
-import com.wavesplatform.transaction.{Asset, TxPositiveAmount}
+import com.aintcoin.state.*
+import com.aintcoin.transaction.Asset.IssuedAsset
+import com.aintcoin.transaction.{Asset, TxPositiveAmount}
 
 import scala.collection.immutable.VectorMap
 

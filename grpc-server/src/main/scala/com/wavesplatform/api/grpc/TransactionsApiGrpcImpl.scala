@@ -1,14 +1,14 @@
 package com.wavesplatform.api.grpc
 
-import com.wavesplatform.account.AddressScheme
-import com.wavesplatform.api.common.{CommonTransactionsApi, TransactionMeta}
+import com.aintcoin.account.AddressScheme
+import com.aintcoin.api.common.{CommonTransactionsApi, TransactionMeta}
 import com.wavesplatform.api.grpc.TransactionsApiGrpcImpl.applicationStatusFromTxStatus
 import com.wavesplatform.protobuf.*
 import com.wavesplatform.protobuf.transaction.*
 import com.wavesplatform.protobuf.utils.PBImplicitConversions.PBRecipientImplicitConversionOps
-import com.wavesplatform.state.{Blockchain, TxMeta, InvokeScriptResult as VISR}
-import com.wavesplatform.transaction.TxValidationError.GenericError
-import com.wavesplatform.transaction.{Authorized, EthereumTransaction}
+import com.aintcoin.state.{Blockchain, TxMeta, InvokeScriptResult as VISR}
+import com.aintcoin.transaction.TxValidationError.GenericError
+import com.aintcoin.transaction.{Authorized}
 import io.grpc.stub.StreamObserver
 import io.grpc.{Status, StatusRuntimeException}
 import monix.execution.Scheduler
@@ -138,7 +138,6 @@ class TransactionsApiGrpcImpl(blockchain: Blockchain, commonApi: CommonTransacti
     (for {
       vtxEither <- Future(tx.toVanilla) // Intercept runtime errors
       vtx       <- vtxEither.toFuture
-      _      <- Either.cond(!vtx.isInstanceOf[EthereumTransaction], (), GenericError("ETH transactions should not be broadcasted over gRPC")).toFuture
       result <- commonApi.broadcastTransaction(vtx)
       _      <- result.resultE.toFuture // Check for success
     } yield tx).wrapErrors

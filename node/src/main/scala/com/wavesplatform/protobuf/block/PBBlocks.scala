@@ -1,10 +1,10 @@
 package com.wavesplatform.protobuf.block
 
 import com.google.protobuf.ByteString
-import com.wavesplatform.account.AddressScheme
-import com.wavesplatform.block.{BlockHeader, ChallengedHeader}
-import com.wavesplatform.common.state.ByteStr
-import com.wavesplatform.common.utils.EitherExt2.*
+import com.aintcoin.account.AddressScheme
+import com.aintcoin.block.{BlockHeader, ChallengedHeader}
+import com.aintcoin.common.state.ByteStr
+import com.aintcoin.common.utils.EitherExt2.*
 import com.wavesplatform.protobuf.block.Block.Header as PBHeader
 import com.wavesplatform.protobuf.transaction.PBTransactions
 import com.wavesplatform.protobuf.transaction.SignedTransaction.Transaction

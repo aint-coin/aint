@@ -40,3 +40,9 @@ package
 !src/package
 !ride-runner/src/package
 native
+aint.conf
+
+# local node state and generated genesis output
+node-data/
+genesis-output.conf
+genesis.example.conf

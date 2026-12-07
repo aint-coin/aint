@@ -1,0 +1,60 @@
+package com.aintcoin.state.diffs.smart.predef
+
+import com.aintcoin.common.utils.EitherExt2.*
+import com.aintcoin.db.WithDomain
+import com.aintcoin.lang.directives.DirectiveDictionary
+import com.aintcoin.lang.directives.values.{StdLibVersion, V3, V4}
+import com.aintcoin.lang.v1.compiler.TestCompiler
+import com.aintcoin.state.diffs.ENOUGH_AMT
+import com.aintcoin.state.diffs.ci.ciFee
+import com.aintcoin.test.*
+import com.aintcoin.transaction.{GenesisTransaction, TxHelpers}
+import org.scalatest.EitherValues
+
+class GenericRideActivationTest extends PropSpec with WithDomain with EitherValues {
+
+  import DomainPresets.*
+
+  private val time = new TestTime
+  private def ts   = time.getTimestamp()
+
+  private def dApp(version: StdLibVersion) = TestCompiler(version).compileContract(
+    s"""
+       | @Callable(i)
+       | func default() = ${if (version == V3) "WriteSet([])" else "[]"}
+     """.stripMargin
+  )
+
+  private def verifier(version: StdLibVersion) = TestCompiler(version).compileExpression("true")
+
+  private def scenario(version: StdLibVersion) =
+    for {
+      master  <- accountGen
+      invoker <- accountGen
+      fee     <- ciFee(sc = 1)
+      gTx1   = GenesisTransaction.create(master.toAddress, ENOUGH_AMT, ts).explicitGet()
+      gTx2   = GenesisTransaction.create(invoker.toAddress, ENOUGH_AMT, ts).explicitGet()
+      ssTx   = TxHelpers.setScript(master, dApp(version), 0.01.waves, 1.toByte)
+      ssTx2  = TxHelpers.setScript(invoker, verifier(version), 0.01.waves, 1.toByte)
+      invoke = TxHelpers.invoke(master.toAddress, invoker = invoker, fee = fee, version = 1.toByte, timestamp = ts)
+    } yield (Seq(gTx1, gTx2), Seq(ssTx, ssTx2), invoke)
+
+  property("RIDE versions activation") {
+    DirectiveDictionary[StdLibVersion].all
+      .filter(_ >= V3)
+      .zip(DirectiveDictionary[StdLibVersion].all.filter(_ >= V4).map(Some(_)).toList :+ None) // (V3, V4), (V4, V5), ..., (Vn, None)
+      .foreach { case (currentVersion, nextVersion) =>
+        val (genesisTxs, setScriptTxs, invoke) = scenario(currentVersion).sample.get
+        withDomain(settingsForRide(currentVersion)) { d =>
+          d.appendBlock(genesisTxs*)
+          d.appendBlock(setScriptTxs*)
+          d.appendBlock(invoke)
+          d.blockchain.transactionSucceeded(invoke.id.value()) shouldBe true
+          nextVersion.foreach { v =>
+            val (_, setScriptTxs, _) = scenario(v).sample.get
+            (the[RuntimeException] thrownBy d.appendBlock(setScriptTxs*)).getMessage should include("ActivationError")
+          }
+        }
+      }
+  }
+}

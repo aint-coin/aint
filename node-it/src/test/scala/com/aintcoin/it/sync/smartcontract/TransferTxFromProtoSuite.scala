@@ -1,0 +1,150 @@
+package com.aintcoin.it.sync.smartcontract
+
+import com.aintcoin.common.state.ByteStr
+import com.aintcoin.common.utils.Base58
+import com.aintcoin.common.utils.EitherExt2.*
+import com.aintcoin.it.api.SyncHttpApi.*
+import com.aintcoin.it.sync.*
+import com.aintcoin.it.transactions.BaseTransactionSuite
+import com.aintcoin.lang.v1.compiler.Terms
+import com.aintcoin.lang.v1.estimator.v3.ScriptEstimatorV3
+import com.wavesplatform.protobuf.transaction.PBTransactions
+import com.aintcoin.transaction.Asset.{IssuedAsset, Waves}
+import com.aintcoin.transaction.smart.script.ScriptCompiler
+import com.aintcoin.transaction.{TxHelpers, TxVersion}
+
+class TransferTxFromProtoSuite extends BaseTransactionSuite {
+  private def source    = firstKeyPair
+  private def recipient = secondKeyPair
+  private def dApp      = thirdKeyPair
+
+  private lazy val dAppAddress: String = dApp.toAddress.toString
+
+  private val scriptText =
+    s"""
+       |{-# STDLIB_VERSION 4 #-}
+       |{-# CONTENT_TYPE DAPP #-}
+       |{-# SCRIPT_TYPE ACCOUNT #-}
+       |
+       |@Callable(i)
+       |func foo(txProtoBytes: ByteVector) = {
+       |    let transferTx = transferTransactionFromProto(txProtoBytes).value()
+       |    let transferTxAttachment = transferTx.attachment.toBase58String()
+       |    let assetId = if (!transferTx.assetId.isDefined()) then {"AINT"} else {transferTx.assetId.value().toBase58String()}
+       |    let feeAssetId = if (!transferTx.feeAssetId.isDefined()) then {"AINT"} else {transferTx.feeAssetId.value().toBase58String()}
+       |[
+       |IntegerEntry("amount", transferTx.amount),
+       |StringEntry("senderPublicKey", transferTx.senderPublicKey.toBase58String()),
+       |StringEntry("sender", transferTx.sender.bytes.toBase58String()),
+       |StringEntry("recipient", addressFromRecipient(transferTx.recipient).bytes.toBase58String()),
+       |StringEntry("assetId", assetId),
+       |StringEntry("attachment", transferTxAttachment),
+       |IntegerEntry("fee", transferTx.fee),
+       |StringEntry("feeAssetId", feeAssetId),
+       |StringEntry("id", transferTx.id.toBase58String()),
+       |IntegerEntry("version", transferTx.version),
+       |BinaryEntry("bodyBytes",transferTx.bodyBytes)
+       |]
+       |}
+       |
+       |""".stripMargin
+  private val script = ScriptCompiler.compile(scriptText, ScriptEstimatorV3.latest).explicitGet()._1.bytes().base64
+
+  test("TransferTransaction with Waves from proto bytes") {
+    sender.setScript(dApp, Some(script), waitForTx = true)
+    val transferTx = TxHelpers.transfer(
+      version = TxVersion.V3,
+      from = source,
+      to = recipient.toAddress,
+      asset = Waves,
+      amount = transferAmount,
+      feeAsset = Waves,
+      fee = minFee,
+      attachment = ByteStr("AINT transfer".getBytes),
+      timestamp = System.currentTimeMillis()
+    )
+
+    sender.signedBroadcast(transferTx.json(), waitForTx = true)
+
+    val protoTransferTxBytes = PBTransactions.protobuf(transferTx).toByteArray
+
+    sender.invokeScript(
+      source,
+      dAppAddress,
+      func = Some("foo"),
+      args = List(Terms.CONST_BYTESTR(ByteStr(protoTransferTxBytes)).explicitGet()),
+      waitForTx = true
+    )
+
+    sender.getDataByKey(dAppAddress, "amount").value shouldBe transferTx.amount.value
+    sender.getDataByKey(dAppAddress, "fee").value shouldBe transferTx.fee.value
+    sender.getDataByKey(dAppAddress, "id").value shouldBe transferTx.id().toString
+    sender.getDataByKey(dAppAddress, "assetId").value shouldBe "AINT"
+    sender.getDataByKey(dAppAddress, "feeAssetId").value shouldBe "AINT"
+    sender.getDataByKey(dAppAddress, "attachment").value shouldBe Base58.encode("AINT transfer".getBytes)
+    sender.getDataByKey(dAppAddress, "senderPublicKey").value shouldBe transferTx.sender.toString
+    sender.getDataByKey(dAppAddress, "sender").value shouldBe transferTx.sender.toAddress.toString
+    sender.getDataByKey(dAppAddress, "recipient").value shouldBe transferTx.recipient.toString
+    sender.getDataByKey(dAppAddress, "version").value shouldBe transferTx.version
+  }
+
+  test("TransferTransaction with issued asset from proto bytes") {
+    val assetId = sender.issue(source, waitForTx = true).id
+    sender.sponsorAsset(source, assetId, minFee, waitForTx = true)
+
+    val transferAssetTx = TxHelpers.transfer(
+      version = TxVersion.V3,
+      from = source,
+      to = recipient.toAddress,
+      asset = IssuedAsset(ByteStr.decodeBase58(assetId).get),
+      amount = 10000,
+      feeAsset = IssuedAsset(ByteStr.decodeBase58(assetId).get),
+      fee = minFee,
+      attachment = ByteStr("Some Attachment".getBytes),
+      timestamp = System.currentTimeMillis()
+    )
+
+    sender.signedBroadcast(transferAssetTx.json(), waitForTx = true)
+
+    val protoTransferTxBytes = PBTransactions.protobuf(transferAssetTx).toByteArray
+
+    sender.invokeScript(
+      source,
+      dAppAddress,
+      func = Some("foo"),
+      args = List(Terms.CONST_BYTESTR(ByteStr(protoTransferTxBytes)).explicitGet()),
+      waitForTx = true
+    )
+
+    sender.getDataByKey(dAppAddress, "assetId").value shouldBe assetId
+    sender.getDataByKey(dAppAddress, "feeAssetId").value shouldBe assetId
+  }
+
+  test("check bodyBytes of transaction returned by transferTransactionFromProto") {
+    val transferTx = TxHelpers.transfer(
+      version = TxVersion.V3,
+      from = source,
+      to = recipient.toAddress,
+      asset = Waves,
+      amount = 10000,
+      feeAsset = Waves,
+      fee = minFee,
+      attachment = ByteStr("Some Attachment".getBytes),
+      timestamp = System.currentTimeMillis()
+    )
+
+    sender.signedBroadcast(transferTx.json(), waitForTx = true)
+
+    val protoTransferTxBytes = PBTransactions.protobuf(transferTx).toByteArray
+
+    sender.invokeScript(
+      source,
+      dAppAddress,
+      func = Some("foo"),
+      args = List(Terms.CONST_BYTESTR(ByteStr(protoTransferTxBytes)).explicitGet()),
+      waitForTx = true
+    )
+
+    sender.getDataByKey(dAppAddress, "bodyBytes").value.asInstanceOf[ByteStr] shouldBe ByteStr(transferTx.bodyBytes())
+  }
+}

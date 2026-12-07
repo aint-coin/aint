@@ -1,13 +1,13 @@
 package com.wavesplatform.api.grpc
 
 import com.google.protobuf.ByteString
-import com.wavesplatform.account.{Address, Alias}
-import com.wavesplatform.api.common.{CommonAccountsApi, LeaseInfo}
-import com.wavesplatform.api.http.ApiError.CustomValidationError
+import com.aintcoin.account.{Address, Alias}
+import com.aintcoin.api.common.{CommonAccountsApi, LeaseInfo}
+import com.aintcoin.api.http.ApiError.CustomValidationError
 import com.wavesplatform.protobuf.*
 import com.wavesplatform.protobuf.transaction.{PBRecipients, PBTransactions}
 import com.wavesplatform.protobuf.utils.PBImplicitConversions.fromAssetIdAndAmount
-import com.wavesplatform.transaction.Asset
+import com.aintcoin.transaction.Asset
 import io.grpc.stub.StreamObserver
 import monix.execution.Scheduler
 import monix.reactive.Observable

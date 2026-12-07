@@ -1,7 +1,7 @@
 package com.wavesplatform.api.grpc.test
 
 import com.google.protobuf.ByteString
-import com.wavesplatform.account.KeyPair
+import com.aintcoin.account.KeyPair
 import com.wavesplatform.api.grpc.{
   ApplicationStatus,
   TransactionResponse,
@@ -10,23 +10,23 @@ import com.wavesplatform.api.grpc.{
   TransactionsApiGrpcImpl,
   TransactionsRequest
 }
-import com.wavesplatform.common.state.ByteStr
-import com.wavesplatform.common.utils.EitherExt2.*
-import com.wavesplatform.crypto.DigestLength
-import com.wavesplatform.db.WithDomain
-import com.wavesplatform.db.WithState.AddrWithBalance
-import com.wavesplatform.history.Domain
+import com.aintcoin.common.state.ByteStr
+import com.aintcoin.common.utils.EitherExt2.*
+import com.aintcoin.crypto.DigestLength
+import com.aintcoin.db.WithDomain
+import com.aintcoin.db.WithState.AddrWithBalance
+import com.aintcoin.history.Domain
 import com.wavesplatform.protobuf.transaction.{PBTransactions, Recipient}
 import com.wavesplatform.protobuf.{PBSnapshots, toByteString}
-import com.wavesplatform.state.diffs.ENOUGH_AMT
-import com.wavesplatform.state.{Height, StateSnapshot, TxMeta}
-import com.wavesplatform.test.*
-import com.wavesplatform.test.DomainPresets.*
-import com.wavesplatform.transaction.Asset.Waves
-import com.wavesplatform.transaction.TxHelpers.*
-import com.wavesplatform.transaction.assets.exchange.{ExchangeTransaction, Order, OrderType}
-import com.wavesplatform.transaction.{TxHelpers, TxVersion}
-import com.wavesplatform.utils.{DiffMatchers, Schedulers}
+import com.aintcoin.state.diffs.ENOUGH_AMT
+import com.aintcoin.state.{Height, StateSnapshot, TxMeta}
+import com.aintcoin.test.*
+import com.aintcoin.test.DomainPresets.*
+import com.aintcoin.transaction.Asset.Waves
+import com.aintcoin.transaction.TxHelpers.*
+import com.aintcoin.transaction.assets.exchange.{ExchangeTransaction, Order, OrderType}
+import com.aintcoin.transaction.{TxHelpers, TxVersion}
+import com.aintcoin.utils.{DiffMatchers, Schedulers}
 import monix.execution.ExecutionModel.SynchronousExecution
 import monix.execution.Scheduler
 import org.scalatest.{Assertion, BeforeAndAfterAll}

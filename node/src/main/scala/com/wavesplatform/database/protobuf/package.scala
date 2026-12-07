@@ -1,7 +1,7 @@
 package com.wavesplatform.database
 
-import com.wavesplatform.common.state.ByteStr
-import com.wavesplatform.crypto.DigestLength
+import com.aintcoin.common.state.ByteStr
+import com.aintcoin.crypto.DigestLength
 import com.wavesplatform.protobuf.*
 
 package object protobuf {

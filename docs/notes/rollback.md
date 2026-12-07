@@ -9,7 +9,7 @@ purpose: Implementation notes for rollback depth (max-rollback-depth, the safe r
 Every append sets `SafeRollbackHeight` to `height - max-rollback-depth` (`RocksDBWriter.doAppend`). `rollbackTo`, `BlockchainUpdaterImpl.removeAfter` and `waves util rollback-to` refuse to go below it, because history behind it is pruned in two ways:
 
 - Keys kept through `updateHistory` (`AssetDetails`, `LeaseDetails`, `AddressScript`, `AssetScript`, `Sponsorship`): on each update of a key, every entry below the threshold except the newest one is deleted, both the value and its height in the `*History` list. `CarryFee(threshold - 1)` is deleted on every append, so only the last `max-rollback-depth + 1` carry fees exist.
-- With `cleanup-interval` set (off by default), the background cleanup also deletes WAVES balance, asset balance and account data nodes behind the safe height. A rollback past it is then unrecoverable.
+- With `cleanup-interval` set (off by default), the background cleanup also deletes AINT balance, asset balance and account data nodes behind the safe height. A rollback past it is then unrecoverable.
 
 An offline rollback (`waves util rollback-to`, or a repair as below) calls `RocksDBWriter.rollbackTo` directly, so BlockchainUpdates subscribers get no ROLLBACK event: the extension's own DB rolls back to the node height on the next start, but a consumer resuming from its stored height must re-check block ids.
 

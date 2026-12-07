@@ -2,32 +2,31 @@ package com.wavesplatform.protobuf.transaction
 
 import cats.syntax.traverse.*
 import com.google.protobuf.ByteString
-import com.wavesplatform.account.AddressOrAlias
-import com.wavesplatform.common.state.ByteStr
-import com.wavesplatform.common.utils.EitherExt2.*
-import com.wavesplatform.crypto.bls.{BlsPublicKey, BlsSignature}
-import com.wavesplatform.lang.ValidationError
-import com.wavesplatform.lang.script.ScriptReader
-import com.wavesplatform.lang.script.v1.ExprScript
-import com.wavesplatform.lang.v1.compiler.Terms.EXPR
-import com.wavesplatform.lang.v1.serialization.SerdeV1
+import com.aintcoin.account.AddressOrAlias
+import com.aintcoin.common.state.ByteStr
+import com.aintcoin.common.utils.EitherExt2.*
+import com.aintcoin.crypto.bls.{BlsPublicKey, BlsSignature}
+import com.aintcoin.lang.ValidationError
+import com.aintcoin.lang.script.ScriptReader
+import com.aintcoin.lang.script.v1.ExprScript
+import com.aintcoin.lang.v1.compiler.Terms.EXPR
+import com.aintcoin.lang.v1.serialization.SerdeV1
 import com.wavesplatform.protobuf.*
 import com.wavesplatform.protobuf.transaction.Transaction.Data
 import com.wavesplatform.protobuf.utils.PBImplicitConversions.*
-import com.wavesplatform.serialization.Deser
-import com.wavesplatform.state.{BinaryDataEntry, BooleanDataEntry, EmptyDataEntry, Height, IntegerDataEntry, StringDataEntry}
-import com.wavesplatform.transaction as vt
-import com.wavesplatform.transaction.Asset.{IssuedAsset, Waves}
-import com.wavesplatform.transaction.TxValidationError.{GenericError, NegativeAmount}
-import com.wavesplatform.transaction.assets.UpdateAssetInfoTransaction
-import com.wavesplatform.transaction.serialization.impl.PBTransactionSerializer
-import com.wavesplatform.transaction.smart.InvokeExpressionTransaction
-import com.wavesplatform.transaction.smart.InvokeScriptTransaction.Payment
-import com.wavesplatform.transaction.transfer.MassTransferTransaction
-import com.wavesplatform.transaction.transfer.MassTransferTransaction.ParsedTransfer
-import com.wavesplatform.transaction.{
+import com.aintcoin.serialization.Deser
+import com.aintcoin.state.{BinaryDataEntry, BooleanDataEntry, EmptyDataEntry, Height, IntegerDataEntry, StringDataEntry}
+import com.aintcoin.transaction as vt
+import com.aintcoin.transaction.Asset.{IssuedAsset, Waves}
+import com.aintcoin.transaction.TxValidationError.{GenericError, NegativeAmount}
+import com.aintcoin.transaction.assets.UpdateAssetInfoTransaction
+import com.aintcoin.transaction.serialization.impl.PBTransactionSerializer
+import com.aintcoin.transaction.smart.InvokeExpressionTransaction
+import com.aintcoin.transaction.smart.InvokeScriptTransaction.Payment
+import com.aintcoin.transaction.transfer.MassTransferTransaction
+import com.aintcoin.transaction.transfer.MassTransferTransaction.ParsedTransfer
+import com.aintcoin.transaction.{
   CommitToGenerationTransaction,
-  EthereumTransaction,
   Proofs,
   TxDecimals,
   TxExchangeAmount,
@@ -36,7 +35,7 @@ import com.wavesplatform.transaction.{
   TxPositiveAmount,
   TxValidationError
 }
-import com.wavesplatform.utils.StringBytes
+import com.aintcoin.utils.StringBytes
 import scalapb.UnknownFieldSet.empty
 
 import scala.util.Try
@@ -50,13 +49,13 @@ object PBTransactions {
     )
 
   def create(
-      sender: com.wavesplatform.account.PublicKey,
+      sender: com.aintcoin.account.PublicKey,
       chainId: Byte = 0,
       fee: Long = 0L,
       feeAssetId: VanillaAssetId = Waves,
       timestamp: Long = 0L,
       version: Int = 0,
-      proofsArray: Seq[com.wavesplatform.common.state.ByteStr] = Nil,
+      proofsArray: Seq[com.aintcoin.common.state.ByteStr] = Nil,
       data: com.wavesplatform.protobuf.transaction.Transaction.Data = com.wavesplatform.protobuf.transaction.Transaction.Data.Empty
   ): SignedTransaction =
     new SignedTransaction(
@@ -66,7 +65,7 @@ object PBTransactions {
     )
 
   def vanillaUnsafe(signedTx: PBSignedTransaction): VanillaTransaction = {
-    import com.wavesplatform.common.utils.EitherExt2.*
+    import com.aintcoin.common.utils.EitherExt2.*
     vanilla(signedTx, unsafe = true).explicitGet()
   }
 
@@ -76,7 +75,7 @@ object PBTransactions {
   def vanilla(signedTx: PBSignedTransaction, unsafe: Boolean): Either[ValidationError, VanillaTransaction] =
     signedTx.transaction match {
       case SignedTransaction.Transaction.Empty                      => Left(GenericError("Transaction must be specified"))
-      case SignedTransaction.Transaction.EthereumTransaction(value) => EthereumTransaction(value.toByteArray)
+      case SignedTransaction.Transaction.EthereumTransaction(_)     => Left(GenericError("Ethereum transactions are not supported"))
       case SignedTransaction.Transaction.WavesTransaction(parsedTx) =>
         val (feeAsset, feeAmount) = PBAmounts.toAssetAndAmount(parsedTx.fee.getOrElse(Amount.defaultInstance))
         for {
@@ -379,7 +378,7 @@ object PBTransactions {
       proofs: Proofs,
       data: PBTransaction.Data
   ): VanillaTransaction = {
-    import com.wavesplatform.common.utils.EitherExt2.*
+    import com.aintcoin.common.utils.EitherExt2.*
 
     val signature = proofs.toSignature
     data match {
@@ -740,9 +739,6 @@ object PBTransactions {
         )
         PBTransactions.create(sender, chainId, fee.value, Waves, timestamp, tx.version, proofs.proofs, data)
 
-      case et: EthereumTransaction =>
-        PBSignedTransaction(PBSignedTransaction.Transaction.EthereumTransaction(ByteString.copyFrom(et.bytes())))
-
       case _ =>
         throw new IllegalArgumentException(s"Unsupported transaction: $tx")
     }
@@ -756,7 +752,7 @@ object PBTransactions {
     )
   }
 
-  def toVanillaDataEntry(de: DataEntry): com.wavesplatform.state.DataEntry[?] = {
+  def toVanillaDataEntry(de: DataEntry): com.aintcoin.state.DataEntry[?] = {
     import DataEntry.Value as DEV
 
     de.value match {
@@ -768,7 +764,7 @@ object PBTransactions {
     }
   }
 
-  def toPBDataEntry(de: com.wavesplatform.state.DataEntry[?]): DataEntry = {
+  def toPBDataEntry(de: com.aintcoin.state.DataEntry[?]): DataEntry = {
     DataEntry(
       de.key,
       de match {
@@ -781,21 +777,18 @@ object PBTransactions {
     )
   }
 
-  def toVanillaScript(script: ByteString): Option[com.wavesplatform.lang.script.Script] = {
-    import com.wavesplatform.common.utils.EitherExt2.*
+  def toVanillaScript(script: ByteString): Option[com.aintcoin.lang.script.Script] = {
+    import com.aintcoin.common.utils.EitherExt2.*
     if (script.isEmpty) None else Some(ScriptReader.fromBytes(script.toByteArray).explicitGet())
   }
 
-  def toPBScript(script: Option[com.wavesplatform.lang.script.Script]): ByteString = script match {
+  def toPBScript(script: Option[com.aintcoin.lang.script.Script]): ByteString = script match {
     case Some(sc) => ByteString.copyFrom(sc.bytes().arr)
     case None     => ByteString.EMPTY
   }
 
   // Stores Ethereum txs as-is
-  def toByteArrayMerkle(tx: VanillaTransaction): Array[Byte] = tx match {
-    case et: EthereumTransaction => et.bytes()
-    case vt                      => toByteArray(vt)
-  }
+  def toByteArrayMerkle(tx: VanillaTransaction): Array[Byte] = toByteArray(tx)
 
   def toByteArray(tx: VanillaTransaction): Array[Byte] =
     PBTransactionSerializer.bytes(tx)

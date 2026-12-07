@@ -1,16 +1,16 @@
 package com.wavesplatform.api.grpc.test
 
 import com.google.protobuf.ByteString
-import com.wavesplatform.account.KeyPair
+import com.aintcoin.account.KeyPair
 import com.wavesplatform.api.grpc.{AssetInfoResponse, AssetsApiGrpcImpl, NFTRequest, NFTResponse}
-import com.wavesplatform.db.WithDomain
-import com.wavesplatform.db.WithState.AddrWithBalance
-import com.wavesplatform.features.BlockchainFeatures
-import com.wavesplatform.history.Domain
-import com.wavesplatform.test.DomainPresets.*
-import com.wavesplatform.test.FreeSpec
-import com.wavesplatform.transaction.TxHelpers
-import com.wavesplatform.utils.{DiffMatchers, Schedulers}
+import com.aintcoin.db.WithDomain
+import com.aintcoin.db.WithState.AddrWithBalance
+import com.aintcoin.features.BlockchainFeatures
+import com.aintcoin.history.Domain
+import com.aintcoin.test.DomainPresets.*
+import com.aintcoin.test.FreeSpec
+import com.aintcoin.transaction.TxHelpers
+import com.aintcoin.utils.{DiffMatchers, Schedulers}
 import monix.execution.ExecutionModel.SynchronousExecution
 import monix.execution.Scheduler
 import org.scalatest.BeforeAndAfterAll

@@ -1,6 +1,6 @@
 package com.wavesplatform.api.grpc.test
 
-import com.wavesplatform.utils.Schedulers
+import com.aintcoin.utils.Schedulers
 import io.grpc.stub.StreamObserver
 import monix.eval.Task
 import monix.execution.ExecutionModel.SynchronousExecution

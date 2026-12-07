@@ -2,11 +2,11 @@ package com.wavesplatform.protobuf.transaction
 
 import com.google.common.primitives.Bytes
 import com.google.protobuf.ByteString
-import com.wavesplatform.account.*
-import com.wavesplatform.crypto
-import com.wavesplatform.lang.ValidationError
+import com.aintcoin.account.*
+import com.aintcoin.crypto
+import com.aintcoin.lang.ValidationError
 import com.wavesplatform.protobuf.transaction.{Recipient as PBRecipient}
-import com.wavesplatform.transaction.TxValidationError.GenericError
+import com.aintcoin.transaction.TxValidationError.GenericError
 
 object PBRecipients {
   def create(recipient: AddressOrAlias): PBRecipient = recipient match {

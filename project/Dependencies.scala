@@ -62,7 +62,6 @@ object Dependencies {
   val machinist       = "org.typelevel"      %% "machinist"         % "0.6.8"
   val logback         = "ch.qos.logback"      % "logback-classic"   % "1.6.8"
   val asyncHttpClient = "org.asynchttpclient" % "async-http-client" % "3.0.14"
-  val curve25519      = "com.wavesplatform"   % "curve25519-java"   % "0.6.6"
   val nettyHandler    = nettyModule("handler")
 
   val playJson = "org.playframework" %% "play-json" % "3.0.6"
@@ -98,8 +97,6 @@ object Dependencies {
       "org.typelevel" %% "cats-mtl"   % "1.7.0",
       "ch.obermuhlner"  % "big-math"   % "2.3.2",
       googleGuava, // BaseEncoding.base16()
-      curve25519,
-      "com.wavesplatform" % "zwaves" % "0.2.1",
       web3jModule("crypto"),
       protoSchemasLib % "protobuf"
     ) ++ cryptoProviders
@@ -166,7 +163,6 @@ object Dependencies {
       "com.github.jbellis" % "jamm"     % "0.4.0", // Weighing caches
       "com.jprofiler"      % "jprofiler-probe-embedded" % "16.3.1", // ImportProbe; no-op without the JProfiler agent
       web3jModule("abi"),
-      "com.wavesplatform"         % "blst-java"                    % "0.3.15-1",
       amazonCorretto("linux-x86_64") % Optional,
       amazonCorretto("linux-aarch_64") % Optional
     ) ++ console ++ logDeps ++ protobuf.value

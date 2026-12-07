@@ -1,12 +1,12 @@
 package com.wavesplatform.api.grpc
 
-import com.wavesplatform.account.Address
-import com.wavesplatform.api.common.{CommonAccountsApi, CommonAssetsApi}
-import com.wavesplatform.api.http.ApiError.TransactionDoesNotExist
+import com.aintcoin.account.Address
+import com.aintcoin.api.common.{CommonAccountsApi, CommonAssetsApi}
+import com.aintcoin.api.http.ApiError.TransactionDoesNotExist
 import com.wavesplatform.protobuf.*
 import com.wavesplatform.protobuf.transaction.PBTransactions
-import com.wavesplatform.state.{AssetDescription, AssetScriptInfo}
-import com.wavesplatform.transaction.Asset.IssuedAsset
+import com.aintcoin.state.{AssetDescription, AssetScriptInfo}
+import com.aintcoin.transaction.Asset.IssuedAsset
 import io.grpc.stub.StreamObserver
 import monix.execution.Scheduler
 import monix.reactive.Observable

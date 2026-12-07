@@ -1,0 +1,78 @@
+package com.aintcoin.transaction.smart
+
+import com.aintcoin.account.*
+import com.aintcoin.common.state.ByteStr
+import com.aintcoin.lang.ValidationError
+import com.aintcoin.lang.v1.compiler.Terms.FUNCTION_CALL
+import com.aintcoin.state.diffs.invoke.{InvokeScriptLike, InvokeScriptTransactionLike}
+import com.aintcoin.transaction.*
+import com.aintcoin.transaction.serialization.impl.InvokeScriptTxSerializer
+import com.aintcoin.transaction.smart.InvokeScriptTransaction.Payment
+import com.aintcoin.transaction.validation.TxValidator
+import com.aintcoin.transaction.validation.impl.InvokeScriptTxValidator
+import monix.eval.Coeval
+import play.api.libs.json.*
+
+import scala.util.Try
+
+case class InvokeScriptTransaction(
+    override val version: TxVersion,
+    sender: PublicKey,
+    dApp: AddressOrAlias,
+    funcCallOpt: Option[FUNCTION_CALL],
+    payments: Seq[Payment],
+    fee: TxPositiveAmount,
+    feeAssetId: Asset,
+    timestamp: TxTimestamp,
+    proofs: Proofs,
+    chainId: Byte
+) extends Transaction(TransactionType.InvokeScript, payments.collect(InvokeScriptLike.IssuedAssets))
+    with InvokeTransaction
+    with Versioned.ToV2
+    with PBSince.V2 {
+
+  override type T = InvokeScriptTransaction
+
+  override def root: InvokeScriptTransactionLike = this
+  override val funcCall: FUNCTION_CALL           = funcCallOpt.getOrElse(InvokeTransaction.DefaultCall)
+  def senderAddress: Address                     = sender.toAddress
+
+  val bodyBytes: Coeval[Array[Byte]] = Coeval.evalOnce(InvokeScriptTxSerializer.bodyBytes(this))
+  val bytes: Coeval[Array[Byte]]     = Coeval.evalOnce(InvokeScriptTxSerializer.toBytes(this))
+  val json: Coeval[JsObject]         = Coeval.evalOnce(InvokeScriptTxSerializer.toJson(this))
+
+  override def addProof(proof: ByteStr): InvokeScriptTransaction = copy(proofs = this.proofs.add(proof))
+}
+
+object InvokeScriptTransaction extends TransactionParser {
+  type TransactionT = InvokeScriptTransaction
+
+  override val typeId: TxType = 16: Byte
+
+  implicit val validator: TxValidator[InvokeScriptTransaction] = InvokeScriptTxValidator
+
+  override def parseBytes(bytes: Array[Byte]): Try[InvokeScriptTransaction] =
+    InvokeScriptTxSerializer.parseBytes(bytes)
+
+  case class Payment(amount: Long, assetId: Asset = Asset.Waves)
+  object Payment {
+    implicit val jsonFormat: Format[Payment] = Json.configured[Json.WithDefaultValues].format
+  }
+
+  def create(
+      version: TxVersion,
+      sender: PublicKey,
+      dappAddress: AddressOrAlias,
+      fc: Option[FUNCTION_CALL],
+      p: Seq[Payment],
+      fee: Long,
+      feeAssetId: Asset,
+      timestamp: TxTimestamp,
+      proofs: Proofs = Proofs.empty,
+      chainId: Byte = AddressScheme.current.chainId
+  ): Either[ValidationError, InvokeScriptTransaction] =
+    for {
+      fee <- TxPositiveAmount(fee)(TxValidationError.InsufficientFee)
+      tx  <- InvokeScriptTransaction(version, sender, dappAddress, fc, p, fee, feeAssetId, timestamp, proofs, chainId).validatedEither
+    } yield tx
+}

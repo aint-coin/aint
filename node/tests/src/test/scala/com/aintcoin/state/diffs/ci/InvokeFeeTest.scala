@@ -1,0 +1,151 @@
+package com.aintcoin.state.diffs.ci
+import com.aintcoin.TestValues.invokeFee
+import com.aintcoin.common.state.ByteStr
+import com.aintcoin.db.WithDomain
+import com.aintcoin.db.WithState.AddrWithBalance
+import com.aintcoin.lang.directives.values.*
+import com.aintcoin.lang.v1.compiler.TestCompiler
+import com.aintcoin.state.diffs.FeeValidation.FeeUnit
+import com.aintcoin.test.*
+import com.aintcoin.transaction.Asset.{IssuedAsset, Waves}
+import com.aintcoin.transaction.TxHelpers.*
+
+class InvokeFeeTest extends PropSpec with WithDomain {
+  import DomainPresets.*
+
+  property("invoke standard fee") {
+    withDomain(RideV5, AddrWithBalance.enoughBalances(secondSigner)) { d =>
+      val dApp = TestCompiler(V5).compileContract(
+        """
+          | @Callable(i)
+          | func default() = []
+        """.stripMargin
+      )
+      d.appendBlock(setScript(secondSigner, dApp))
+      d.appendBlock(invoke(fee = invokeFee))
+      d.appendBlockE(invoke(fee = invokeFee - 1)) should produce(
+        "Fee for InvokeScriptTransaction (499999 in AINT) does not exceed minimal value of 500000 AINT"
+      )
+    }
+  }
+
+  property("invoke sponsor fee") {
+    withDomain(RideV5, AddrWithBalance.enoughBalances(secondSigner)) { d =>
+      val dApp = TestCompiler(V5).compileContract(
+        """
+          | @Callable(i)
+          | func default() = []
+        """.stripMargin
+      )
+      val issueTx   = issue()
+      val asset     = IssuedAsset(issueTx.id())
+      val sponsorTx = sponsor(asset, Some(FeeUnit))
+      d.appendBlock(setScript(secondSigner, dApp))
+      d.appendBlock(issueTx, sponsorTx)
+      d.appendBlock(invoke(fee = invokeFee, feeAssetId = asset))
+      d.appendBlockE(invoke(fee = invokeFee - 1, feeAssetId = asset)) should produce(
+        s"Fee for InvokeScriptTransaction (499999 in $asset) does not exceed minimal value of 500000 AINT"
+      )
+    }
+  }
+
+  property("invoke sponsored fee on failed transaction should be charged correctly") {
+    val issuer  = secondSigner
+    val invoker = signer(2)
+    val dAppAcc = signer(3)
+    withDomain(RideV5, AddrWithBalance.enoughBalances(issuer, invoker, dAppAcc)) { d =>
+      val dApp = TestCompiler(V5).compileContract(
+        s"""
+           | @Callable(i)
+           | func default() = {
+           |   strict c = ${(1 to 5).map(_ => "sigVerify(base58'', base58'', base58'')").mkString(" || ")}
+           |   if (true) then throw() else []
+           | }
+         """.stripMargin
+      )
+      val issueTx    = issue(issuer)
+      val asset      = IssuedAsset(issueTx.id())
+      val coeff      = 12345
+      val sponsorTx  = sponsor(asset, Some(FeeUnit / coeff), issuer)
+      val transferTx = transfer(issuer, invoker.toAddress, asset = asset)
+      d.appendBlock(issueTx, sponsorTx, transferTx, setScript(dAppAcc, dApp))
+      d.appendAndAssertFailed(invoke(invoker = invoker, dApp = dAppAcc.toAddress, fee = invokeFee / coeff, feeAssetId = asset))
+      d.liquidSnapshot.balances((invoker.toAddress, asset)) shouldBe d.rocksDBWriter.balance(invoker.toAddress, asset) - invokeFee / coeff
+      d.liquidSnapshot.balances((issuer.toAddress, asset)) shouldBe d.rocksDBWriter.balance(issuer.toAddress, asset) + invokeFee / coeff
+      d.liquidSnapshot.balances.get((dAppAcc.toAddress, Waves)) shouldBe None
+    }
+  }
+
+  property("invoke is rejected if fee sponsor has not enough Waves") {
+    withDomain(RideV5, AddrWithBalance.enoughBalances(secondSigner) :+ AddrWithBalance(signer(9).toAddress, 2.waves)) { d =>
+      val dApp = TestCompiler(V5).compileContract(
+        """
+          | @Callable(i)
+          | func default() = []
+        """.stripMargin
+      )
+      val issueTx   = issue(signer(9))
+      val asset     = IssuedAsset(issueTx.id())
+      val sponsorTx = sponsor(asset, Some(FeeUnit), signer(9))
+      d.appendBlock(setScript(secondSigner, dApp))
+      d.appendBlock(issueTx, sponsorTx)
+      d.appendBlockE(invoke(feeAssetId = asset)) should produce(
+        s"${signer(9).toAddress} -> negative waves balance: before=0, after=-$invokeFee"
+      )
+    }
+  }
+
+  property("invoke Issue fee") {
+    withDomain(RideV5, AddrWithBalance.enoughBalances(secondSigner)) { d =>
+      val dApp = TestCompiler(V5).compileContract(
+        """
+          | @Callable(i)
+          | func default() = [
+          |   Issue("name", "description", 1000, 4, true, unit, 0)
+          | ]
+        """.stripMargin
+      )
+      val enoughFee = invokeFee(issues = 1)
+      d.appendBlock(setScript(secondSigner, dApp))
+      d.appendBlock(invoke(fee = enoughFee))
+      d.appendAndAssertFailed(
+        invoke(fee = enoughFee - 1),
+        "Fee in AINT for InvokeScriptTransaction (100499999 in AINT) with 1 assets issued does not exceed minimal value of 100500000 AINT"
+      )
+    }
+  }
+
+  property("invoke negative fee") {
+    (the[Exception] thrownBy invoke(fee = -1)).getMessage should include("InsufficientFee")
+  }
+
+  property("invoke sponsor fee via non-sponsored asset") {
+    withDomain(RideV5, AddrWithBalance.enoughBalances(secondSigner)) { d =>
+      val dApp = TestCompiler(V5).compileContract(
+        """
+          | @Callable(i)
+          | func default() = []
+        """.stripMargin
+      )
+      val issueTx = issue()
+      val asset   = IssuedAsset(issueTx.id())
+      d.appendBlock(setScript(secondSigner, dApp))
+      d.appendBlock(issueTx)
+      d.appendBlockE(invoke(feeAssetId = asset)) should produce(s"Asset $asset is not sponsored, cannot be used to pay fees")
+    }
+  }
+
+  property("invoke sponsor fee via unexisting asset") {
+    withDomain(RideV5, AddrWithBalance.enoughBalances(secondSigner)) { d =>
+      val dApp = TestCompiler(V5).compileContract(
+        """
+          | @Callable(i)
+          | func default() = []
+        """.stripMargin
+      )
+      val asset = IssuedAsset(ByteStr.fromBytes(1, 2, 3))
+      d.appendBlock(setScript(secondSigner, dApp))
+      d.appendBlockE(invoke(feeAssetId = asset)) should produce(s"Asset $asset does not exist, cannot be used to pay fees")
+    }
+  }
+}

@@ -1,9 +1,9 @@
 package com.wavesplatform.protobuf.block
 
-import com.wavesplatform.block.BlockEndorsement
-import com.wavesplatform.crypto.bls.BlsSignature
+import com.aintcoin.block.BlockEndorsement
+import com.aintcoin.crypto.bls.BlsSignature
 import com.wavesplatform.protobuf.*
-import com.wavesplatform.state.{GeneratorIndex, Height}
+import com.aintcoin.state.{GeneratorIndex, Height}
 
 object PBEndorseBlocks {
   def vanilla(x: PBEndorseBlock, sig: BlsSignature): BlockEndorsement = BlockEndorsement(

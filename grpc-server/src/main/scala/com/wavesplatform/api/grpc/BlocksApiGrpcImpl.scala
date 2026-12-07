@@ -2,15 +2,15 @@ package com.wavesplatform.api.grpc
 
 import com.google.protobuf.ByteString
 import com.google.protobuf.empty.Empty
-import com.wavesplatform.api.BlockMeta
-import com.wavesplatform.api.common.CommonBlocksApi
+import com.aintcoin.api.BlockMeta
+import com.aintcoin.api.common.CommonBlocksApi
 import com.wavesplatform.api.grpc.BlockRangeRequest.Filter
 import com.wavesplatform.api.grpc.BlockRequest.Request
-import com.wavesplatform.api.http.ApiError.BlockDoesNotExist
+import com.aintcoin.api.http.ApiError.BlockDoesNotExist
 import com.wavesplatform.protobuf.*
 import com.wavesplatform.protobuf.block.PBBlock
-import com.wavesplatform.state.{Height, TxMeta}
-import com.wavesplatform.transaction.Transaction
+import com.aintcoin.state.{Height, TxMeta}
+import com.aintcoin.transaction.Transaction
 import io.grpc.stub.StreamObserver
 import monix.execution.Scheduler
 

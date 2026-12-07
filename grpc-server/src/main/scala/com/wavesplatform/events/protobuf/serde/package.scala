@@ -2,15 +2,15 @@ package com.wavesplatform.events.protobuf
 
 import cats.Monoid
 import com.google.protobuf.ByteString
-import com.wavesplatform.account.Address
-import com.wavesplatform.common.utils.EitherExt2.*
-import com.wavesplatform.events.StateUpdate.AssetInfo
+import com.aintcoin.account.Address
+import com.aintcoin.common.utils.EitherExt2.*
+import com.aintcoin.events.StateUpdate.AssetInfo
 import com.wavesplatform.events.protobuf.BlockchainUpdated.Append.Body
 import com.wavesplatform.events.protobuf.BlockchainUpdated.{Append, Rollback, Update}
 import com.wavesplatform.protobuf.*
 import com.wavesplatform.protobuf.block.{PBBlocks, PBMicroBlocks}
-import com.wavesplatform.transaction.Transaction
-import com.wavesplatform.events as ve
+import com.aintcoin.transaction.Transaction
+import com.aintcoin.events as ve
 
 import scala.util.{Failure, Try}
 

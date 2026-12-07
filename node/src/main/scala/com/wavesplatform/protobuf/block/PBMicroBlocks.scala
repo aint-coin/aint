@@ -1,10 +1,10 @@
 package com.wavesplatform.protobuf.block
 
-import com.wavesplatform.account.PublicKey
-import com.wavesplatform.block.Block.BlockId
-import com.wavesplatform.common.state.ByteStr
-import com.wavesplatform.common.utils.EitherExt2.*
-import com.wavesplatform.network.MicroBlockResponse
+import com.aintcoin.account.PublicKey
+import com.aintcoin.block.Block.BlockId
+import com.aintcoin.common.state.ByteStr
+import com.aintcoin.common.utils.EitherExt2.*
+import com.aintcoin.network.MicroBlockResponse
 import com.wavesplatform.protobuf.*
 import com.wavesplatform.protobuf.transaction.PBTransactions
 

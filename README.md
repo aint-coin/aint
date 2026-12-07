@@ -1,4 +1,4 @@
-# Waves Node
+# Aint Node
 
 Reference implementation of the [Waves](https://waves.tech) blockchain node: transaction validation, block generation, peer-to-peer networking, the [REST API](https://docs.waves.tech/en/waves-node/node-api/), gRPC and the RIDE smart contract language. See the [node documentation](https://docs.waves.tech/en/waves-node/).
 
@@ -9,14 +9,14 @@ The recommended way is the container image published to [Docker Hub](https://hub
 ```bash
 docker run -d --name waves-node \
   -v waves-data:/var/lib/waves \
-  -e WAVES_NETWORK=mainnet \
-  -e WAVES_WALLET_PASSWORD=<password> \
+  -e AINT_NETWORK=mainnet \
+  -e AINT_WALLET_PASSWORD=<password> \
   -p 6868:6868 -p 127.0.0.1:6869:6869 \
   wavesplatform/wavesnode:latest
 ```
 
 - Tags: `latest` (latest stable release) and `X.Y.Z` (specific version).
-- `WAVES_NETWORK`: `mainnet`, `testnet` or `stagenet`. The peer-to-peer port is `6868` on Mainnet, `6863` on Testnet, `6862` on Stagenet.
+- `AINT_NETWORK`: `mainnet`, `testnet` or `stagenet`. The peer-to-peer port is `6868` on Mainnet, `6863` on Testnet, `6862` on Stagenet.
 - `6869` is the REST API; keep it bound to localhost or behind a proxy.
 - A custom config can be mounted at `/etc/waves/waves.conf`; individual settings can be overridden with `JAVA_OPTS="-Dwaves.<path>=<value>"`.
 

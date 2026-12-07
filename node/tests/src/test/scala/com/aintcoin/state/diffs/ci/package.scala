@@ -1,0 +1,48 @@
+package com.aintcoin.state.diffs
+
+import com.aintcoin.account.KeyPair
+import com.aintcoin.common.utils.EitherExt2.*
+import com.aintcoin.lang.directives.values.V5
+import com.aintcoin.lang.script.ContractScript.ContractScriptImpl
+import com.aintcoin.lang.script.v1.ExprScript
+import com.aintcoin.lang.v1.compiler.Terms.{BLOCK, FUNCTION_CALL, LET}
+import com.aintcoin.state.diffs.FeeValidation.*
+import com.aintcoin.transaction.smart.{InvokeExpressionTransaction, SetScriptTransaction}
+import com.aintcoin.transaction.{TransactionType, TxHelpers}
+import org.scalacheck.Gen
+
+package object ci {
+  private def invokeFee(freeCall: Boolean): Long =
+    if (freeCall)
+      FeeUnit * FeeConstants(TransactionType.InvokeExpression)
+    else
+      FeeUnit * FeeConstants(TransactionType.InvokeScript)
+
+  def ciFee(sc: Int = 0, nonNftIssue: Int = 0, freeCall: Boolean = false): Gen[Long] =
+    Gen.const(
+      invokeFee(freeCall) + sc * ScriptExtraFee + nonNftIssue * FeeConstants(TransactionType.Issue) * FeeUnit
+    )
+
+  def toInvokeExpression(
+      setScript: SetScriptTransaction,
+      invoker: KeyPair,
+      fee: Option[Long] = None,
+      call: Option[FUNCTION_CALL] = None
+  ): InvokeExpressionTransaction = {
+    val callables = setScript.script.get.asInstanceOf[ContractScriptImpl].expr.callableFuncs
+    val expression =
+      call.fold(
+        callables.head.u.body
+      ) { c =>
+        val callable = callables.find(_.u.name == c.function.funcName).get.u
+        (callable.args zip c.args).foldLeft(callable.body) { case (resultExpr, (argName, arg)) =>
+          BLOCK(LET(argName, arg), resultExpr)
+        }
+      }
+    TxHelpers.invokeExpression(
+      ExprScript(V5, expression, isFreeCall = true).explicitGet(),
+      invoker,
+      fee.getOrElse(ciFee(freeCall = true).sample.get)
+    )
+  }
+}

@@ -1,7 +1,7 @@
 package com.wavesplatform.api.grpc
 
-import com.wavesplatform.api.http.ApiError
-import com.wavesplatform.api.http.ApiError.*
+import com.aintcoin.api.http.ApiError
+import com.aintcoin.api.http.ApiError.*
 import io.grpc.Metadata.AsciiMarshaller
 import io.grpc.{Metadata, Status, StatusException}
 

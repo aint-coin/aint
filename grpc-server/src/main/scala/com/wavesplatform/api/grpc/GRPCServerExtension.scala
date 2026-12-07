@@ -1,9 +1,9 @@
 package com.wavesplatform.api.grpc
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder
-import com.wavesplatform.extensions.{Extension, Context as ExtensionContext}
-import com.wavesplatform.settings.GRPCSettings
-import com.wavesplatform.utils.ScorexLogging
+import com.aintcoin.extensions.{Extension, Context as ExtensionContext}
+import com.aintcoin.settings.GRPCSettings
+import com.aintcoin.utils.ScorexLogging
 import io.grpc.Server
 import io.grpc.netty.NettyServerBuilder
 import io.grpc.protobuf.services.ProtoReflectionServiceV1

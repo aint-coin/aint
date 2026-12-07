@@ -1,0 +1,92 @@
+package com.aintcoin.state
+
+import com.aintcoin.account.{Address, Alias}
+import com.aintcoin.state.TxMeta.Status
+import com.aintcoin.transaction.*
+import com.aintcoin.transaction.assets.*
+import com.aintcoin.transaction.assets.exchange.ExchangeTransaction
+import com.aintcoin.transaction.lease.*
+import com.aintcoin.transaction.smart.*
+import com.aintcoin.transaction.transfer.*
+
+import scala.collection.mutable
+
+case class NewTransactionInfo(
+    transaction: Transaction,
+    snapshot: StateSnapshot,
+    affected: Set[Address],
+    status: Status,
+    spentComplexity: Long
+)
+
+object NewTransactionInfo {
+  def create(
+      tx: Transaction,
+      status: Status,
+      snapshot: StateSnapshot,
+      blockchain: Blockchain
+  ): NewTransactionInfo = {
+    val maybeDApp = tx match {
+      case i: InvokeTransaction =>
+        i.dApp match {
+          case alias: Alias     => snapshot.aliases.get(alias).orElse(blockchain.resolveAlias(alias).toOption)
+          case address: Address => Some(address)
+        }
+      case _ =>
+        None
+    }
+    // Participants with a zero net diff (or of an elided tx, whose snapshot is empty) have no balance entry,
+    // so they come from the tx and the script results
+    val affectedAddresses =
+      snapshot.balances.keySet.map(_._1) ++
+        snapshot.leaseBalances.keySet ++
+        snapshot.accountData.keySet ++
+        scriptResultAddresses(snapshot.scriptResults.values) ++
+        (if (status == Status.Failed) Set.empty else txParticipants(tx, blockchain)) ++
+        maybeDApp
+    NewTransactionInfo(tx, snapshot, affectedAddresses, status, snapshot.scriptsComplexity)
+  }
+
+  // Called dApps and ScriptTransfer recipients at any depth; iterative so that deep call chains cannot overflow the stack
+  private def scriptResultAddresses(results: Iterable[InvokeScriptResult]): Set[Address] = {
+    val addresses = Set.newBuilder[Address]
+    val pending   = mutable.Stack.from(results)
+    while (pending.nonEmpty) {
+      val result = pending.pop()
+      addresses ++= result.transfers.map(_.address)
+      result.invokes.foreach { inv =>
+        addresses += inv.dApp
+        pending.push(inv.stateChanges)
+      }
+    }
+    addresses.result()
+  }
+
+  private def txParticipants(tx: Transaction, blockchain: Blockchain): Set[Address] =
+    tx match {
+      case t: BurnTransaction        => Set(t.sender.toAddress)
+      case t: CreateAliasTransaction => Set(t.sender.toAddress)
+      case t: DataTransaction        => Set(t.sender.toAddress)
+      case t: ExchangeTransaction     => Set(t.sender.toAddress, t.order1.sender.toAddress, t.order2.sender.toAddress)
+      case t: InvokeScriptTransaction => Set(t.sender.toAddress)
+      case t: IssueTransaction        => Set(t.sender.toAddress)
+      case t: LeaseCancelTransaction =>
+        Set(t.sender.toAddress) ++ blockchain
+          .leaseDetails(t.leaseId)
+          .map(_.recipientAddress)
+          .toSet
+      case t: LeaseTransaction =>
+        Set(t.sender.toAddress) ++ blockchain.resolveAlias(t.recipient).toOption
+      case t: MassTransferTransaction =>
+        Set(t.sender.toAddress) ++ t.transfers.flatMap(transfer => blockchain.resolveAlias(transfer.address).toOption)
+      case t: ReissueTransaction         => Set(t.sender.toAddress)
+      case t: SetAssetScriptTransaction  => Set(t.sender.toAddress)
+      case t: SetScriptTransaction       => Set(t.sender.toAddress)
+      case t: SponsorFeeTransaction      => Set(t.sender.toAddress)
+      case t: UpdateAssetInfoTransaction => Set(t.sender.toAddress)
+      case t: TransferTransaction =>
+        Set(t.sender.toAddress) ++ blockchain.resolveAlias(t.recipient).toOption
+      case t: CommitToGenerationTransaction => Set(t.sender.toAddress)
+      case _                                => Set.empty
+    }
+}

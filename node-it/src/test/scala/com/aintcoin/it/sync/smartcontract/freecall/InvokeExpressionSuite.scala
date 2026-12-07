@@ -1,0 +1,90 @@
+package com.aintcoin.it.sync.smartcontract.freecall
+import com.typesafe.config.Config
+import com.aintcoin.account.AddressScheme
+import com.aintcoin.api.http.ApiError.StateCheckFailed
+import com.aintcoin.features.BlockchainFeatures.ContinuationTransaction
+import com.aintcoin.it.NodeConfigs
+import com.aintcoin.it.api.SyncHttpApi.*
+import com.aintcoin.it.api.{PutDataResponse, StateChangesDetails, Transaction, TransactionInfo}
+import com.aintcoin.it.sync.invokeExpressionFee
+import com.aintcoin.it.transactions.BaseTransactionSuite
+import com.aintcoin.lang.directives.values.V6
+import com.aintcoin.lang.script.v1.ExprScript
+import com.aintcoin.lang.v1.compiler.TestCompiler
+import com.aintcoin.state.Height
+import org.scalatest.{Assertion, CancelAfterFailure}
+
+class InvokeExpressionSuite extends BaseTransactionSuite with CancelAfterFailure {
+  import NodeConfigs.*
+  override protected def nodeConfigs: Seq[Config] = Seq(
+    BiggestMiner.quorum(0).preactivatedFeatures(ContinuationTransaction)
+  )
+
+  private val expr: ExprScript =
+    TestCompiler(V6).compileFreeCall(
+      """
+        | [
+        |   BooleanEntry("check", true)
+        | ]
+      """.stripMargin
+    )
+
+  test("successful applying to the state") {
+    val id = sender.invokeExpression(firstKeyPair, expr, waitForTx = true)._1.id
+    // Not lastBlock: a key block can land between the wait and the read
+    val block = sender.blockAt(Height(sender.transactionInfo[TransactionInfo](id).height))
+
+    val txFromBlockByHeight     = block.transactions.find(_.id == id).get
+    val txFromBlockById         = sender.blockById(block.id).transactions.find(_.id == id).get
+    val txFromBlockSeq          = sender.blockSeq(Height(1), Height(100)).flatMap(_.transactions).find(_.id == id).get
+    val txFromBlockSeqByAddress = sender.blockSeqByAddress(sender.address, Height(1), Height(100)).flatMap(_.transactions).find(_.id == id).get
+    List(txFromBlockByHeight, txFromBlockById, txFromBlockSeq, txFromBlockSeqByAddress).foreach(checkTx(_))
+    sender.checkLastBlockMatchesExplicit()
+
+    val txFromInfoById  = sender.transactionInfo[TransactionInfo](id)
+    val txFromByAddress = sender.transactionsByAddress(firstAddress, 100).find(_.id == id).get
+    List(txFromInfoById, txFromByAddress).foreach(checkTxInfo(_, block.height))
+
+    val stateChanges          = sender.stateChanges(id).stateChanges
+    val stateChangesByAddress = sender.transactionsByAddress(firstAddress, 1).flatMap(_.stateChanges).headOption
+    List(stateChanges, stateChangesByAddress).foreach(checkStateChanges)
+
+    sender.getDataByKey(firstAddress, "check").value shouldBe true
+  }
+
+  test("reject on illegal fields") {
+    val unsupportedVersion = 4
+    assertApiError(
+      sender.invokeExpression(firstKeyPair, expr, version = unsupportedVersion.toByte),
+      AssertiveApiError(StateCheckFailed.Id, s"Transaction version $unsupportedVersion has not been activated yet", matchMessage = true)
+    )
+  }
+
+  private def checkTx(tx: Transaction, checkStatus: Boolean = true): Assertion = {
+    if (checkStatus)
+      tx.applicationStatus.get shouldBe "succeeded"
+    tx.fee shouldBe invokeExpressionFee
+    tx.feeAssetId shouldBe None
+    tx.sender.get shouldBe firstKeyPair.toAddress.toString
+    tx.senderPublicKey.get shouldBe firstKeyPair.publicKey.toString
+    tx.expression.get shouldBe expr.bytes.value().base64
+    tx.version.get shouldBe 1
+    tx.timestamp should be > 0L
+    tx.proofs.get.size shouldBe 1
+    tx.chainId.get shouldBe AddressScheme.current.chainId
+  }
+
+  private def checkTxInfo(tx: TransactionInfo, height: Int): Assertion = {
+    tx.fee shouldBe invokeExpressionFee
+    tx.sender.get shouldBe firstKeyPair.toAddress.toString
+    tx.expression.get shouldBe expr.bytes.value().base64
+    tx.version.get shouldBe 1
+    tx.timestamp should be > 0L
+    tx.chainId.get shouldBe AddressScheme.current.chainId
+    tx.height shouldBe height
+    checkStateChanges(tx.stateChanges)
+  }
+
+  private def checkStateChanges(s: Option[StateChangesDetails]): Assertion =
+    s.get.data.head shouldBe PutDataResponse("boolean", true, "check")
+}

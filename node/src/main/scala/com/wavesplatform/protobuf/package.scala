@@ -1,12 +1,12 @@
 package com.wavesplatform
 
 import com.google.protobuf.ByteString
-import com.wavesplatform.account.{Address, AddressScheme, PublicKey}
-import com.wavesplatform.common.state.ByteStr
+import com.aintcoin.account.{Address, AddressScheme, PublicKey}
+import com.aintcoin.common.state.ByteStr
 import com.wavesplatform.protobuf.transaction.PBRecipients
-import com.wavesplatform.state.TransactionId
-import com.wavesplatform.transaction.Asset
-import com.wavesplatform.transaction.Asset.{IssuedAsset, Waves}
+import com.aintcoin.state.TransactionId
+import com.aintcoin.transaction.Asset
+import com.aintcoin.transaction.Asset.{IssuedAsset, Waves}
 
 import scala.annotation.targetName
 

@@ -16,7 +16,7 @@ libraryDependencies ++= Dependencies.rideRunner.value
 inConfig(Compile)(
   Seq(
     // Affects sbt-native-packager
-    mainClass                    := Some("com.wavesplatform.ride.runner.entrypoints.WavesRideRunnerWithBlockchainService"),
+    mainClass                    := Some("com.aintcoin.ride.runner.entrypoints.AintRideRunnerWithBlockchainService"),
     packageDoc / publishArtifact := false,
     packageSrc / publishArtifact := false
   )
@@ -80,7 +80,7 @@ inConfig(Universal)(
 
 inConfig(Debian)(
   Seq(
-    maintainer               := "com.wavesplatform",
+    maintainer               := "com.aintcoin",
     packageSource            := sourceDirectory.value / "package",
     linuxStartScriptTemplate := (packageSource.value / "systemd.service").toURI.toURL,
     debianPackageDependencies += "java17-runtime-headless",
@@ -93,6 +93,6 @@ inConfig(Debian)(
 inScope(ThisScope.copy(task = Select(assembly.key)))(
   CommonSettings.assemblySettings ++
     Seq(
-      mainClass := Some("com.wavesplatform.ride.runner.entrypoints.WavesRideRunnerWithPreparedStateApp")
+      mainClass := Some("com.aintcoin.ride.runner.entrypoints.AintRideRunnerWithPreparedStateApp")
     )
 )

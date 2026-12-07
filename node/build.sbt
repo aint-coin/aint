@@ -34,7 +34,7 @@ homepage := Some(uri("https://waves.tech/"))
 developers := List(
   Developer("ismagin", "Ilya Smagin", "ilya.smagin@gmail.com", uri("https://github.com/ismagin")),
   Developer("asayadyan", "Artyom Sayadyan", "xrtm000@gmail.com", uri("https://github.com/xrtm000")),
-  Developer("mpotanin", "Mike Potanin", "mpotanin@wavesplatform.com", uri("https://github.com/potan")),
+  Developer("mpotanin", "Mike Potanin", "mpotanin@aintcoin.com", uri("https://github.com/potan")),
   Developer("irakitnykh", "Ivan Rakitnykh", "mrkr.reg@gmail.com", uri("https://github.com/mrkraft")),
   Developer("akiselev", "Alexey Kiselev", "alexey.kiselev@gmail.com>", uri("https://github.com/alexeykiselev")),
   Developer("phearnot", "Sergey Nazarov", "phearnot@renee.ru", uri("https://github.com/phearnot")),
@@ -104,7 +104,7 @@ linuxScriptReplacements += ("network" -> network.value.toString)
 
 inConfig(Universal)(
   Seq(
-    maintainer  := "com.wavesplatform",
+    maintainer  := "com.aintcoin",
     packageName := s"waves-${version.value}",
     mappings += {
       implicit val conv: xsbti.FileConverter = fileConverter.value
@@ -169,7 +169,7 @@ linuxPackageSymlinks := linuxPackageSymlinks.value.map { lsl =>
 inConfig(Debian)(
   Seq(
     packageArchitecture      := debArchitecture.value.debString,
-    maintainer               := "com.wavesplatform",
+    maintainer               := "com.aintcoin",
     packageSource            := sourceDirectory.value / "package",
     linuxStartScriptTemplate := (packageSource.value / "systemd.service").toURI.toURL,
     debianPackageDependencies += "java17-runtime-headless",
@@ -191,4 +191,4 @@ inConfig(Debian)(
   )
 )
 
-V.scalaPackage := "com.wavesplatform"
+V.scalaPackage := "com.aintcoin"

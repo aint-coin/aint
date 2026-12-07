@@ -1,17 +1,17 @@
 openapi: 3.1.0
 info:
   version: '{{version}}'
-  title: Waves Full Node ({{chainId}})
+  title: Aint Full Node ({{chainId}})
   description: >-
-    The Waves node REST API is the main interface for interacting with the
+    The Aint node REST API is the main interface for interacting with the
     blockchain. See
     [documentation](https://docs.waves.tech/en/waves-node/node-api/) for more
-    info. If this API lacks data you need, check the [Waves Data Services
+    info. If this API lacks data you need, check the [Aint Data Services
     API](https://docs.waves.tech/en/building-apps/waves-api-and-sdk/waves-data-service-api).
   termsOfService: ''
   license:
     name: MIT License
-    url: 'https://github.com/wavesplatform/Waves/blob/version-1.3.x/LICENSE'
+    url: 'https://github.com/aintcoin/Aint/blob/version-1.3.x/LICENSE'
 servers:
   - url: /
 tags:
@@ -193,7 +193,7 @@ paths:
       tags:
         - addresses
       summary: Regular balance
-      description: Get the regular balance in WAVES at a given address
+      description: Get the regular balance in AINT at a given address
       operationId: getRegularBalance
       parameters:
         - $ref: '#/components/parameters/address'
@@ -241,7 +241,7 @@ paths:
         - name: asset
           in: query
           description: >-
-            Base58 encoded asset ID. Not defined for WAVES asset
+            Base58 encoded asset ID. Not defined for AINT asset
           schema:
             $ref: '#/components/schemas/AssetId'
       responses:
@@ -287,7 +287,7 @@ paths:
                     from the current height is set by
                     `rest-api.distribution-address-limit`, 1000 by default.
                 asset:
-                  $ref: '#/components/schemas/WavesOrAssetId'
+                  $ref: '#/components/schemas/AintOrAssetId'
       responses:
         '200':
           description: successful operation
@@ -302,7 +302,7 @@ paths:
       tags:
         - addresses
       summary: Effective balance
-      description: Get the effective balance in WAVES at a given address
+      description: Get the effective balance in AINT at a given address
       operationId: getEffectiveBalance
       parameters:
         - $ref: '#/components/parameters/address'
@@ -538,11 +538,11 @@ paths:
     get:
       tags:
         - addresses
-      summary: All types of balances in WAVES
+      summary: All types of balances in AINT
       description: >-
         Get the available, regular, generating, and effective balance, see
         [definitions](https://docs.waves.tech/en/blockchain/account/account-balance#account-balance-in-waves)
-      operationId: getWavesBalances
+      operationId: getAintBalances
       parameters:
         - $ref: '#/components/parameters/address'
       responses:
@@ -603,7 +603,7 @@ paths:
     get:
       tags:
         - addresses
-      summary: Confirmed regular balance in WAVES
+      summary: Confirmed regular balance in AINT
       description: >-
         Get the minimum regular balance at a given address for {confirmations}
         blocks back from the current height. Max number of confirmations is set
@@ -636,7 +636,7 @@ paths:
     get:
       tags:
         - addresses
-      summary: Confirmed effective balance in WAVES
+      summary: Confirmed effective balance in AINT
       description: >-
         Get the minimum effective balance at a given address for {confirmations}
         blocks from the current height. Max number of confirmations is set by
@@ -1786,7 +1786,7 @@ paths:
                 type: object
                 properties:
                   feeAssetId:
-                    - $ref: '#/components/schemas/WavesOrAssetId'
+                    - $ref: '#/components/schemas/AintOrAssetId'
                   feeAmount:
                     type: integer
                     format: int64
@@ -1798,7 +1798,7 @@ paths:
                 type: object
                 properties:
                   feeAssetId:
-                    - $ref: '#/components/schemas/WavesOrAssetId'
+                    - $ref: '#/components/schemas/AintOrAssetId'
                   feeAmount:
                     type: string
                     example: '50000'
@@ -2414,7 +2414,7 @@ paths:
         - assets
       summary: Asset balances
       description: >-
-        Get account balances in all or specified assets (excluding WAVES) at a given address.<br>
+        Get account balances in all or specified assets (excluding AINT) at a given address.<br>
         Note: Full portfolio also excludes NFTs.
       operationId: getAssetBalances
       parameters:
@@ -2445,7 +2445,7 @@ paths:
         - assets
       summary: Asset balances
       description: >-
-        Get account balances in specified assets (excluding WAVES) at a given address
+        Get account balances in specified assets (excluding AINT) at a given address
       operationId: getAssetBalancesViaPost
       parameters:
         - $ref: '#/components/parameters/address'
@@ -2975,7 +2975,7 @@ paths:
         - debug
       summary: Regular address balance
       description: Regular address balance at the current height
-      operationId: getWavesDistribution
+      operationId: getAintDistribution
       responses:
         '200':
           description: successful operation
@@ -3247,7 +3247,7 @@ paths:
         Regular address balance at the height. Max number of blocks back from
         the current height is set by `waves.db.max-rollback-depth`, 2000 by
         default
-      operationId: getWavesDistributionAtHeight
+      operationId: getAintDistributionAtHeight
       parameters:
         - name: height
           in: path
@@ -3434,7 +3434,7 @@ paths:
       tags:
         - node
       summary: Version
-      description: Get Waves node version
+      description: Get Aint node version
       operationId: getNodeVersion
       responses:
         '200':
@@ -3483,8 +3483,8 @@ components:
       title: AssetId
       allOf: # Generators can't handle this: https://github.com/OpenAPITools/openapi-generator/issues/21469
         - $ref: '#/components/schemas/Hash'
-    WavesOrAssetId:
-      description: Asset identifier. Absence or null means WAVES
+    AintOrAssetId:
+      description: Asset identifier. Absence or null means AINT
       anyOf:
         - type: 'null'
         - allOf:
@@ -3814,14 +3814,14 @@ components:
           description: >-
             For [sponsored
             asset](https://docs.waves.tech/en/blockchain/waves-protocol/sponsored-fee)
-            only: the equivalent of 0.001 WAVES
+            only: the equivalent of 0.001 AINT
         sponsorBalance:
           type: integer
           format: int64
           description: >-
             For [sponsored
             asset](https://docs.waves.tech/en/blockchain/waves-protocol/sponsored-fee)
-            only: the sponsor balance in WAVES
+            only: the sponsor balance in AINT
         quantity:
           type: integer
           format: int64
@@ -3849,13 +3849,13 @@ components:
           description: >-
             For [sponsored
             asset](https://docs.waves.tech/en/blockchain/waves-protocol/sponsored-fee)
-            only: the equivalent of 0.001 WAVES
+            only: the equivalent of 0.001 AINT
         sponsorBalance:
           type: string
           description: >-
             For [sponsored
             asset](https://docs.waves.tech/en/blockchain/waves-protocol/sponsored-fee)
-            only: the sponsor balance in WAVES
+            only: the sponsor balance in AINT
         quantity:
           type: string
           description: Total supply of the asset
@@ -4341,9 +4341,9 @@ components:
       type: object
       properties:
         amountAsset:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
         priceAsset:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
     Order:
       type: object
       properties:
@@ -4384,7 +4384,7 @@ components:
           items:
             $ref: '#/components/schemas/Signature'
         matcherFeeAssetId:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
     OrderLSF:
       type: object
       properties:
@@ -4425,7 +4425,7 @@ components:
           items:
             $ref: '#/components/schemas/Signature'
         matcherFeeAssetId:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
     RewardStatus:
       required:
         - currentReward
@@ -4716,7 +4716,7 @@ components:
         amount:
           type: integer
           format: int32
-          description: Leased WAVES amount
+          description: Leased AINT amount
           allOf:
             - $ref: '#/components/schemas/Amount'
         height:
@@ -4761,7 +4761,7 @@ components:
           description: Lease recipient address
         amount:
           type: string
-          description: Leased WAVES amount
+          description: Leased AINT amount
         height:
           allOf:
             - $ref: '#/components/schemas/Height'
@@ -4984,7 +4984,7 @@ components:
               amount:
                 $ref: '#/components/schemas/Amount'
               assetId:
-                $ref: '#/components/schemas/WavesOrAssetId'
+                $ref: '#/components/schemas/AintOrAssetId'
         call:
           type: object
           properties:
@@ -5015,7 +5015,7 @@ components:
         stateChanges:
           $ref: '#/components/schemas/StateChanges'
         feeAssetId:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
     InvokeScriptTransactionLSF:
       title: InvokeScriptTransactionLSF
       type: object
@@ -5035,7 +5035,7 @@ components:
               amount:
                 type: string
               assetId:
-                $ref: '#/components/schemas/WavesOrAssetId'
+                $ref: '#/components/schemas/AintOrAssetId'
         call:
           type: object
           properties:
@@ -5066,7 +5066,7 @@ components:
         stateChanges:
           $ref: '#/components/schemas/StateChangesLSF'
         feeAssetId:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
     IssueTransaction:
       title: IssueTransaction
       type: object
@@ -5181,7 +5181,7 @@ components:
         - transfers
       properties:
         assetId:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
         attachment:
           type: string
         transferCount:
@@ -5212,7 +5212,7 @@ components:
         - transfers
       properties:
         assetId:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
         attachment:
           type: string
         transferCount:
@@ -5314,13 +5314,13 @@ components:
         recipient:
           $ref: '#/components/schemas/AddressOrAlias'
         assetId:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
         feeAsset:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
           description: Legacy v0.11.1 compatibility field. Use `assetId` instead
           deprecated: true
         feeAssetId:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
         amount:
           $ref: '#/components/schemas/Amount'
         attachment:
@@ -5336,13 +5336,13 @@ components:
         recipient:
           $ref: '#/components/schemas/AddressOrAlias'
         assetId:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
         feeAsset:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
           description: Legacy v0.11.1 compatibility field. Use `assetId` instead
           deprecated: true
         feeAssetId:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
         amount:
           type: string
         attachment:
@@ -5362,7 +5362,7 @@ components:
         description:
           $ref: '#/components/schemas/AssetDescription'
         feeAssetId:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
     CommitToGenerationTransaction:
       title: CommitToGenerationTransaction
       type: object
@@ -5394,7 +5394,7 @@ components:
         address:
           $ref: '#/components/schemas/Address'
         asset:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
         amount:
           $ref: '#/components/schemas/Amount'
     TransferActionLSF:
@@ -5406,7 +5406,7 @@ components:
         address:
           $ref: '#/components/schemas/Address'
         asset:
-          $ref: '#/components/schemas/WavesOrAssetId'
+          $ref: '#/components/schemas/AintOrAssetId'
         amount:
           type: string
     IssueAction:
@@ -5734,7 +5734,7 @@ components:
               amount:
                 $ref: '#/components/schemas/Amount'
               assetId:
-                $ref: '#/components/schemas/WavesOrAssetId'
+                $ref: '#/components/schemas/AintOrAssetId'
         state:
           $ref: '#/components/schemas/BlockchainOverrides'
     CommittedGenerator:

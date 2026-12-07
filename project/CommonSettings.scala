@@ -14,7 +14,7 @@ object CommonSettings extends AutoPlugin {
   override def projectSettings: Seq[Def.Setting[?]] = Seq()
 
   val assemblySettings: Seq[Def.Setting[?]] = Seq(
-    assemblyJarName := s"${name.value}-all-${version.value}.jar",
+    assemblyJarName := s"aint-all-${version.value}.jar",
     test            := TestResult.Passed,
     assemblyMergeStrategy := {
       case p

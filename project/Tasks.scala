@@ -169,7 +169,7 @@ object Tasks {
 
     val sourceStr =
       s"""
-         | package com.wavesplatform
+         | package com.aintcoin
          |
          | object DocSource {
          |   private val regex = "\\\\[(.+?)\\\\]\\\\(.+?\\\\)".r
@@ -183,7 +183,7 @@ object Tasks {
          | }
       """.stripMargin
 
-    val rawDocFile = (Compile / sourceManaged).value / "com" / "wavesplatform" / "DocSource.scala"
+    val rawDocFile = (Compile / sourceManaged).value / "com" / "aintcoin" / "DocSource.scala"
 
     IO.write(rawDocFile, sourceStr)
     Seq(rawDocFile)

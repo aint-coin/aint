@@ -6,7 +6,7 @@ libraryDependencies ++= Dependencies.grpc
 
 extensionClasses ++= Seq(
   "com.wavesplatform.api.grpc.GRPCServerExtension",
-  "com.wavesplatform.events.BlockchainUpdates"
+  "com.aintcoin.events.BlockchainUpdates"
 )
 
 inConfig(Compile)(
@@ -22,7 +22,7 @@ inConfig(Compile)(
 )
 
 enablePlugins(RunApplicationSettings, ExtensionPackaging)
-Universal / maintainer := "com.wavesplatform"
+Universal / maintainer := "com.aintcoin"
 Debian / debianControlFile := {
   val generatedFile = (Debian / debianControlFile).value
   IO.append(generatedFile, s"""Conflicts: grpc-server${network.value.packageSuffix}

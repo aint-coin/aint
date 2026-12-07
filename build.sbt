@@ -16,7 +16,7 @@ Global / onChangedBuildSource := ReloadOnSourceChanges
 enablePlugins(GitVersioning)
 
 git.uncommittedSignifier       := Some("DIRTY")
-ThisBuild / git.useGitDescribe := true
+ThisBuild / git.useGitDescribe := false
 ThisBuild / PB.protocVersion   := Dependencies.gProtoVersion
 
 ThisBuild / dependencyOverrides ++= Dependencies.overrides.value
@@ -189,8 +189,6 @@ lazy val `repl-js` = repl.js
     )
   )
 
-lazy val `curve25519-test` = project.dependsOn(node)
-
 lazy val `waves-node` = (project in file("."))
   .aggregate(
     `lang-js`,
@@ -212,10 +210,10 @@ lazy val `waves-node` = (project in file("."))
 inScope(Global)(
   Seq(
     scalaVersion         := "3.10.1",
-    organization         := "com.wavesplatform",
-    organizationName     := "Waves Platform",
-    organizationHomepage := Some(uri("https://wavesplatform.com")),
-    licenses             := Seq(("MIT", uri("https://github.com/wavesplatform/Waves/blob/master/LICENSE"))),
+    organization         := "com.aintcoin",
+    organizationName     := "Aint Platform",
+    organizationHomepage := Some(uri("https://aintcoin.com")),
+    licenses             := Seq(("MIT", uri("https://github.com/aintcoin/Waves/blob/master/LICENSE"))),
     publish / skip       := true,
     scalacOptions ++= Seq(
       "-feature",
@@ -229,8 +227,8 @@ inScope(Global)(
       "-Wunused:all",
       "-Wconf:cat=deprecation&origin=com.wavesplatform.api.grpc.*:s",                                // Ignore gRPC warnings
       "-Wconf:cat=deprecation&origin=com.wavesplatform.protobuf.transaction.InvokeScriptResult.*:s", // Ignore deprecated argsBytes
-      "-Wconf:cat=deprecation&origin=com.wavesplatform.state.InvokeScriptResult.*:s",
-      "-Wconf:cat=deprecation&origin=com\\.wavesplatform\\.(lang\\..*|JsApiUtils)&origin=com\\.wavesplatform\\.lang\\.v1\\.compiler\\.Terms\\.LET_BLOCK:s",
+      "-Wconf:cat=deprecation&origin=com.aintcoin.state.InvokeScriptResult.*:s",
+      "-Wconf:cat=deprecation&origin=com\\.aintcoin\\.(lang\\..*|JsApiUtils)&origin=com\\.aintcoin\\.lang\\.v1\\.compiler\\.Terms\\.LET_BLOCK:s",
       "-Wconf:cat=deprecation&msg=ArrowAssoc.* is deprecated since 3\\.10:s", // Deprecated in Scala 3.10, play-json, pureconfig and fastparse macros still expand to it
       // E235 "Catching Throwable" (Scala 3.10.1). lang: narrowing the RIDE evaluator's catches to NonFatal would change consensus results
       "-Wconf:id=E235&src=lang/.*:s",
@@ -330,7 +328,7 @@ stageForDocker := Def.uncached {
     .filterNot { case (_, path) => dockerExcludedJars.exists(path.contains) }
     .map { case (file, path) =>
       val target =
-        if (path.startsWith("lib/") && !path.startsWith("lib/com.wavesplatform.")) dest / "lib" / path.stripPrefix("lib/")
+        if (path.startsWith("lib/") && !path.startsWith("lib/com.aintcoin.")) dest / "lib" / path.stripPrefix("lib/")
         else dest / "app" / path
       file -> target
     } ++ corretto ++ rocksdb
@@ -451,7 +449,7 @@ commands += Command("buildReleaseArtifacts")(_ => Network.networkParser) { (stat
 }
 
 /** Command: generateGenesis <path-to-config>
-  * Runs: node / runMain com.wavesplatform.GenesisBlockGenerator <path>
+  * Runs: node / runMain com.aintcoin.GenesisBlockGenerator <path>
   * Path is always resolved relative to build root, output without "[info]".
   */
 def generateGenesisCommand: Command =
@@ -473,7 +471,7 @@ def generateGenesisCommand: Command =
       state
     )
 
-    val input = s" com.wavesplatform.GenesisBlockGenerator ${absFile.getAbsolutePath}"
+    val input = s" com.aintcoin.GenesisBlockGenerator ${absFile.getAbsolutePath}"
 
     Project
       .extract(stateWithSettings)

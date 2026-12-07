@@ -14,7 +14,7 @@ object IntegrationTestsPlugin extends AutoPlugin {
   object autoImport extends ItKeys
   import autoImport.*
 
-  private val LoadTestTag = "com.wavesplatform.it.LoadTest"
+  private val LoadTestTag = "com.aintcoin.it.LoadTest"
 
   /** `-Dwaves.it.shard=i/n` (1-based) for splitting `integrationTests` across CI runners; whole set when absent. */
   private def itShard: (Int, Int) =

@@ -2,9 +2,9 @@ package com.wavesplatform.api.grpc
 
 import com.google.protobuf.ByteString
 import com.google.protobuf.empty.Empty
-import com.wavesplatform.features.{BlockchainFeatureStatus, BlockchainFeatures}
-import com.wavesplatform.settings.FeaturesSettings
-import com.wavesplatform.state.{Blockchain, Height}
+import com.aintcoin.features.{BlockchainFeatureStatus, BlockchainFeatures}
+import com.aintcoin.settings.FeaturesSettings
+import com.aintcoin.state.{Blockchain, Height}
 import monix.execution.Scheduler
 
 import scala.concurrent.Future

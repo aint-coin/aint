@@ -1,8 +1,8 @@
 # Ride runner
 
-Allows running Ride without a local Waves Node:
+Allows running Ride without a local Aint Node:
 
-* As a service that emulates Waves Node REST API: `/utils/script/evaluate`;
+* As a service that emulates Aint Node REST API: `/utils/script/evaluate`;
 * As an application that allows to run Ride with a prepared state in a file.
 
 ## How to build
@@ -71,7 +71,7 @@ services:
 2. The service is looking for a config in `/etc/waves-ride-runner/main.conf`. During image build, a default
    configuration will be copied to this directory.
     * A default configuration is enough for a correct service working on MainNet;
-    * While running container if the value of `WAVES_NETWORK` is not `mainnet`, `testnet` or `stagenet`, default
+    * While running container if the value of `AINT_NETWORK` is not `mainnet`, `testnet` or `stagenet`, default
       configuration won't be enough for correct working. This is a scenario of using `CUSTOM` network - correct
       configuration must be provided when running container.
 3. By default, `/etc/waves-ride-runner/main.conf` config includes `/etc/waves-ride-runner/local.conf`.
@@ -98,7 +98,7 @@ kamon {
 |------------------|:----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `RIDE_LOG_LEVEL` | `INFO`    | Logging level. Available values: `OFF`, `ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`                                                                                                                 |
 | `RIDE_HEAP_SIZE` | `2500m`   | Default Java Heap Size limit in -X Command-line Options notation (`-Xms=[your value]`). More details [here](https://docs.oracle.com/cd/E13150_01/jrockit_jvm/jrockit/jrdocs/refman/optionX.html). |
-| `RIDE_NETWORK`   | `mainnet` | Waves Blockchain network. Available values are `mainnet`, `testnet`, `stagenet`.                                                                                                                  |
+| `RIDE_NETWORK`   | `mainnet` | Aint Blockchain network. Available values are `mainnet`, `testnet`, `stagenet`.                                                                                                                  |
 | `JAVA_OPTS`      |           | Additional JVM configuration options. Some options are mandatory and specified in [entrypoint.sh](./docker/entrypoint.sh)                                                                         |
 
 Notes:
@@ -140,7 +140,7 @@ You can use the following tags:
 
 Is available on `6890` port by default. Available endpoints:
 
-1. `/utils/script/evaluate` - works almost as on Waves Node HTTP API.
+1. `/utils/script/evaluate` - works almost as on Aint Node HTTP API.
    See https://nodes.wavesnodes.com/api-docs/index.html#/utils/evaluateScript for more information about this endpoint.
 2. `GET /ride/status` for health checks.
 
@@ -148,7 +148,7 @@ Is available on `6890` port by default. Available endpoints:
 
 If you faced one of them, please issue a ticket on GitHub and tell us your use-case.
 
-1. Asset scripts aren't supported as in `GET /utils/script/evaluate` of Waves Node REST API.
+1. Asset scripts aren't supported as in `GET /utils/script/evaluate` of Aint Node REST API.
 2. Unsupported RIDE functions. A script fails with an error if tries to run one of these functions:
     1. [isDataStorageUntouched](https://docs.waves.tech/en/ride/functions/built-in-functions/account-data-storage-functions#isdatastorageuntouched-address-alias-boolean)
     2. [transferTransactionById](https://docs.waves.tech/en/ride/functions/built-in-functions/blockchain-functions#transfertransactionbyid)
