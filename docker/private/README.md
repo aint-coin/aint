@@ -5,9 +5,9 @@ The image is useful for developing dApps and other smart contracts on Waves bloc
 ## Getting started
 
 To run the node,\
-`docker run -d --name waves-private-node -p 6869:6869 wavesplatform/waves-private-node`
+`docker run -d --name waves-private-node -p 1337:1337 wavesplatform/waves-private-node`
 
-To view node API documentation, open http://localhost:6869/
+To view node API documentation, open http://localhost:1337/
 
 ## Preserve blockchain state
 

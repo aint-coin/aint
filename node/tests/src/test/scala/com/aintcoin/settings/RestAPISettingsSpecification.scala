@@ -13,7 +13,7 @@ class RestAPISettingsSpecification extends FlatSpec {
         |  rest-api {
         |    enable: yes
         |    bind-address: "127.0.0.1"
-        |    port: 6869
+        |    port: 1337
         |    api-key-hash: "BASE58APIKEYHASH"
         |    cors-headers {
         |      access-control-allow-headers = [ "Authorization", "Content-Type", "X-Requested-With", "Timestamp", "Signature" ]
@@ -39,7 +39,7 @@ class RestAPISettingsSpecification extends FlatSpec {
 
     settings.enable should be(true)
     settings.bindAddress should be("127.0.0.1")
-    settings.port should be(6869)
+    settings.port should be(1337)
     settings.apiKeyHash should be("BASE58APIKEYHASH")
     settings.transactionsByAddressLimit shouldBe 1000
     settings.transactionSnapshotsLimit shouldBe 123

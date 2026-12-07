@@ -11,11 +11,11 @@ class NetworkSettingsSpecification extends FlatSpec {
   "NetworkSpecification" should "read values from config" in {
     val config = loadConfig(ConfigFactory.parseString("""aint.network {
                                                         |  bind-address: "127.0.0.1"
-                                                        |  port: 6868
+                                                        |  port: 7331
                                                         |  node-name: "default-node-name"
-                                                        |  declared-address: "127.0.0.1:6868"
+                                                        |  declared-address: "127.0.0.1:7331"
                                                         |  nonce: 0
-                                                        |  known-peers = ["8.8.8.8:6868", "4.4.8.8:6868"]
+                                                        |  known-peers = ["8.8.8.8:7331", "4.4.8.8:7331"]
                                                         |  local-only: no
                                                         |  peers-data-residence-time: 1d
                                                         |  black-list-residence-time: 10m
@@ -40,11 +40,11 @@ class NetworkSettingsSpecification extends FlatSpec {
                                                         |}""".stripMargin))
     val networkSettings = ConfigSource.fromConfig(config).at("aint.network").loadOrThrow[NetworkSettings]
 
-    networkSettings.derivedBindAddress should be(Some(new InetSocketAddress("127.0.0.1", 6868)))
+    networkSettings.derivedBindAddress should be(Some(new InetSocketAddress("127.0.0.1", 7331)))
     networkSettings.derivedNodeName should be("default-node-name")
-    networkSettings.derivedDeclaredAddress should be(Some(new InetSocketAddress("127.0.0.1", 6868)))
+    networkSettings.derivedDeclaredAddress should be(Some(new InetSocketAddress("127.0.0.1", 7331)))
     networkSettings.derivedNonce should be(0)
-    networkSettings.knownPeers should be(List("8.8.8.8:6868", "4.4.8.8:6868"))
+    networkSettings.knownPeers should be(List("8.8.8.8:7331", "4.4.8.8:7331"))
     networkSettings.peersDataResidenceTime should be(1.day)
     networkSettings.blackListResidenceTime should be(10.minutes)
     networkSettings.breakIdleConnectionsTimeout should be(53.seconds)

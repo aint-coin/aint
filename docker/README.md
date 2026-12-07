@@ -45,7 +45,7 @@ Two things follow from it:
 1. The image supports Aint Node config customization. To change a config field use corresponding JVM options. JVM options can be sent to JVM using `JAVA_OPTS` environment variable. Please refer to ([complete configuration file](https://github.com/wavesplatform/Waves/blob/HEAD/node/src/main/resources/application.conf)) to get the full path of the configuration item you want to change.
 
     ```
-    docker run -v /docker/aint/aint-data:/var/lib/aint -v /docker/aint/aint-config:/etc/aint -p 6869:6869 -p 6862:6862 -e JAVA_OPTS="-Daint.rest-api.enable=yes -Daint.wallet.password=myWalletSuperPassword" -ti wavesplatform/wavesnode
+    docker run -v /docker/aint/aint-data:/var/lib/aint -v /docker/aint/aint-config:/etc/aint -p 1337:1337 -p 6862:6862 -e JAVA_OPTS="-Daint.rest-api.enable=yes -Daint.wallet.password=myWalletSuperPassword" -ti wavesplatform/wavesnode
     ```
 
 2. Aint Node is looking for a config in the directory `/etc/aint/aint.conf` which can be mounted using Docker volumes. For custom networks, correct configuration file must be provided when running container. If you use `CUSTOM` network and `/etc/aint/aint.conf` is NOT found Aint Node container will exit.
@@ -137,11 +137,11 @@ docker run -v /docker/aint/aint-data:/var/lib/aint -e AINT_NETWORK=stagenet -e A
 **Example:**
 Below command will launch a container:
 - with REST-API port enabled and configured on the socket `0.0.0.0:6870`
-- Waves node communication port enabled and configured on the socket `0.0.0.0:6868`
-- Ports `6868` and `6870` mapped from the host to the container
+- Waves node communication port enabled and configured on the socket `0.0.0.0:7331`
+- Ports `7331` and `6870` mapped from the host to the container
 
 ```
-docker run -v /docker/aint/aint-data:/var/lib/aint -v /docker/aint/aint-config:/etc/aint -p 6870:6870 -p 6868:6868 -e JAVA_OPTS="-Daint.network.declared-address=0.0.0.0:6868 -Daint.rest-api.port=6870 -Daint.rest-api.bind-address=0.0.0.0 -Daint.rest-api.enable=yes" -e AINT_WALLET_PASSWORD=myWalletSuperPassword -e AINT_NETWORK=stagenet -ti wavesplatform/wavesnode
+docker run -v /docker/aint/aint-data:/var/lib/aint -v /docker/aint/aint-config:/etc/aint -p 6870:6870 -p 7331:7331 -e JAVA_OPTS="-Daint.network.declared-address=0.0.0.0:7331 -Daint.rest-api.port=6870 -Daint.rest-api.bind-address=0.0.0.0 -Daint.rest-api.enable=yes" -e AINT_WALLET_PASSWORD=myWalletSuperPassword -e AINT_NETWORK=stagenet -ti wavesplatform/wavesnode
 ```
 
 Check that REST API is up by navigating to the following URL from the host side:
@@ -163,9 +163,9 @@ The image is useful for developing dApps and other smart contracts on Waves bloc
 ### Getting started
 
 To run the node,\
-`docker run -d --name waves-private-node -p 6869:6869 wavesplatform/waves-private-node`
+`docker run -d --name waves-private-node -p 1337:1337 wavesplatform/waves-private-node`
 
-To view node API documentation, open http://localhost:6869/
+To view node API documentation, open http://localhost:1337/
 
 ### Preserve blockchain state
 

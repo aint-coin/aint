@@ -42,12 +42,12 @@ COPY --link --chmod=u=rwX,go=rX target/app $AINT_INSTALL_PATH
 COPY --link --chmod=755 entrypoint.sh $AINT_INSTALL_PATH/bin/entrypoint.sh
 
 
-EXPOSE 6869 6868 6863 6862 6870
+EXPOSE 1337 7331 6863 6862 6870
 VOLUME $WVDATA
 VOLUME $WVLOG
 VOLUME $AINT_INSTALL_PATH/lib/plugins
 
-HEALTHCHECK CMD curl -f http://localhost:6869/node/status || exit 1
+HEALTHCHECK CMD curl -f http://localhost:1337/node/status || exit 1
 
 STOPSIGNAL SIGINT
 ENTRYPOINT ["/usr/share/aint/bin/entrypoint.sh"]

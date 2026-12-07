@@ -11,13 +11,13 @@ docker run -d --name aint-node \
   -v aint-data:/var/lib/aint \
   -e AINT_NETWORK=mainnet \
   -e AINT_WALLET_PASSWORD=<password> \
-  -p 6868:6868 -p 127.0.0.1:6869:6869 \
+  -p 7331:7331 -p 127.0.0.1:1337:1337 \
   wavesplatform/wavesnode:latest
 ```
 
 - Tags: `latest` (latest stable release) and `X.Y.Z` (specific version).
-- `AINT_NETWORK`: `mainnet`, `testnet` or `stagenet`. The peer-to-peer port is `6868` on Mainnet, `6863` on Testnet, `6862` on Stagenet.
-- `6869` is the REST API; keep it bound to localhost or behind a proxy.
+- `AINT_NETWORK`: `mainnet`, `testnet` or `stagenet`. The peer-to-peer port is `7331` on Mainnet, `6863` on Testnet, `6862` on Stagenet.
+- `1337` is the REST API; keep it bound to localhost or behind a proxy.
 - A custom config can be mounted at `/etc/aint/aint.conf`; individual settings can be overridden with `JAVA_OPTS="-Daint.<path>=<value>"`.
 
 All image options (environment variables, volumes, extensions, private network image) are described in [docker/README.md](docker/README.md).
