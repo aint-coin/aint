@@ -36,7 +36,7 @@ trait FailedTransactionSuiteLike[T] extends ScorexLogging { matchers: Matchers =
   def sendTxsAndThenPriorityTx[S](t: Int => T, pt: () => T)(
       checker: (Seq[T], T) => Seq[S]
   ): Seq[S] = {
-    val maxTxsInMicroBlock = sender.config.getInt("waves.miner.max-transactions-in-micro-block")
+    val maxTxsInMicroBlock = sender.config.getInt("aint.miner.max-transactions-in-micro-block")
     val txs                = (1 to maxTxsInMicroBlock * 2).map(i => t(i))
     val priorityTx         = pt()
     waitForEmptyUtx()
@@ -325,10 +325,10 @@ object FailedTransactionSuiteLike {
   }
 
   val configForMinMicroblockAge: Config = ConfigFactory.parseString(s"""
-                                                                       |waves.miner.min-micro-block-age = 7
-                                                                       |waves.miner.max-transactions-in-micro-block = 1
+                                                                       |aint.miner.min-micro-block-age = 7
+                                                                       |aint.miner.max-transactions-in-micro-block = 1
                                                                        |""".stripMargin)
 
   import NodeConfigs.*
-  val Configs: Seq[Config] = Seq(BiggestMiner.quorum(0).overrides("waves.miner.max-transactions-in-micro-block = 50"), NotMiner)
+  val Configs: Seq[Config] = Seq(BiggestMiner.quorum(0).overrides("aint.miner.max-transactions-in-micro-block = 50"), NotMiner)
 }

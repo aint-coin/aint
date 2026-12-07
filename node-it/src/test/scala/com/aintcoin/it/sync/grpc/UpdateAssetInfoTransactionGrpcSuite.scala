@@ -186,7 +186,7 @@ class UpdateAssetInfoTransactionGrpcSuite extends GrpcBaseTransactionSuite with 
 object UpdateAssetInfoTransactionGrpcSuite {
   private def configWithUpdateIntervalSetting(interval: Long) =
     ConfigFactory.parseString(
-      s"""waves {
+      s"""aint {
          |  blockchain.custom.functionality.min-asset-info-update-interval = $interval
          |  miner.quorum = 0
          |}""".stripMargin

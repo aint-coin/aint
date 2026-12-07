@@ -41,7 +41,7 @@ object BaseTargetChecker {
       blockchainUpdater.processBlock(genesisBlock, genesisBlock.header.generationSignature, snapshot = None, generatorSet = Seq.empty)
 
       NodeConfigs.Default.map(_.withFallback(sharedConfig)).collect {
-        case cfg if ConfigSource.fromConfig(cfg).at("waves.miner.enable").loadOrThrow[Boolean] =>
+        case cfg if ConfigSource.fromConfig(cfg).at("aint.miner.enable").loadOrThrow[Boolean] =>
           val account = KeyPair.fromSeed(cfg.getString("account-seed")).explicitGet()
           val address = account.toAddress
           val balance = blockchainUpdater.balance(address, Waves)

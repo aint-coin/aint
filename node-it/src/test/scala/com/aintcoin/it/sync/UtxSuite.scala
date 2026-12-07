@@ -253,7 +253,7 @@ object UtxSuite {
 
   private def minerConfigPredef(whitelist: Seq[String]) =
     s"""
-       |waves {
+       |aint {
        |  synchronization.synchronization-timeout = 10s
        |  utx {
        |    max-size = 5000
@@ -269,7 +269,7 @@ object UtxSuite {
 
   private def notMinerConfigPredef(whitelist: Seq[String]) =
     s"""
-       |waves {
+       |aint {
        |  synchronization.synchronization-timeout = 10s
        |  utx {
        |    max-size = 5000

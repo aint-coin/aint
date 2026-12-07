@@ -2,7 +2,7 @@ package com.aintcoin.common.utils
 import scala.util.control.NonFatal
 
 object Base58 extends BaseXXEncDec {
-  private val useSlowBase58: Boolean   = sys.props.get("waves.use-slow-base58").exists(s => s.toLowerCase == "true" || s == "1")
+  private val useSlowBase58: Boolean   = sys.props.get("aint.use-slow-base58").exists(s => s.toLowerCase == "true" || s == "1")
   override val defaultDecodeLimit: Int = 8192 /* ML-DSA-87 signature is 4627 bytes ~ 6319 base58 chars */
 
   override def encode(array: Array[Byte]): String = {

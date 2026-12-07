@@ -81,7 +81,7 @@ class MicroblocksFeeTestSuite extends BaseFreeSpec {
 
   private val microblockActivationHeight = Height(10)
   private val minerConfig = ConfigFactory.parseString(
-    s"""waves {
+    s"""aint {
        |  blockchain.custom.functionality.pre-activated-features.2 = $microblockActivationHeight
        |  miner.quorum = 3
        |}
@@ -89,7 +89,7 @@ class MicroblocksFeeTestSuite extends BaseFreeSpec {
   )
 
   private val notMinerConfig = ConfigFactory.parseString(
-    s"""waves {
+    s"""aint {
        |  blockchain.custom.functionality.pre-activated-features.2 = $microblockActivationHeight
        |  miner.enable = no
        |}

@@ -22,12 +22,12 @@
     <property name="logback.file.enabled" value="false"/>
 
     <condition class="ch.qos.logback.core.boolex.IsPropertyDefinedCondition">
-        <key>waves.directory</key>
+        <key>aint.directory</key>
     </condition>
     <if>
         <then>
             <property name="logback.file.enabled" value="true"/>
-            <property name="logback.file.final-directory" value="${waves.directory}/log"/>
+            <property name="logback.file.final-directory" value="${aint.directory}/log"/>
         </then>
     </if>
 
@@ -68,7 +68,7 @@
     </if>
     <root level="${logback.root.level}"/>
 
-    <include optional="true" file="${waves.config.directory:-.}/logback.xml"/>
+    <include optional="true" file="${aint.config.directory:-.}/logback.xml"/>
 
     <condition class="ch.qos.logback.core.boolex.PropertyEqualityCondition">
         <key>logback.stdout.enabled</key>

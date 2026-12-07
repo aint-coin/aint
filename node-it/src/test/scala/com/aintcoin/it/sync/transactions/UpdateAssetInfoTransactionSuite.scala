@@ -430,7 +430,7 @@ object UpdateAssetInfoTransactionSuite {
   private def configWithUpdateIntervalSetting(interval: Long) =
     ConfigFactory.parseString(
       s"""
-         |waves {
+         |aint {
          |   blockchain.custom {
          |      functionality {
          |        min-asset-info-update-interval = $interval

@@ -486,7 +486,7 @@ object AcceptFailedScriptActivationSuite {
         .quorum(0)
         .preactivatedFeatures((BlockchainFeatures.BlockV5, Height(if (activate) 0 else 9999)))
         .overrides(s"""
-          waves {
+          aint {
             blockchain.custom.functionality.min-asset-info-update-interval = $UpdateInterval
             miner {
               max-transactions-in-micro-block = $MaxTxsInMicroBlock

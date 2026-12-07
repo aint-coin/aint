@@ -121,12 +121,12 @@ class MiningFailuresSuite extends FlatSpec, WithNewDBForEachTest {
     val wavesSettings = {
       val config = ConfigFactory
         .parseString("""
-                       |waves.miner {
+                       |aint.miner {
                        |  quorum = 0
                        |  interval-after-last-block-then-generation-is-allowed = 0
                        |}
                        |
-                       |waves.features.supported=[2]
+                       |aint.features.supported=[2]
                        |""".stripMargin)
         .withFallback(ConfigFactory.load())
 

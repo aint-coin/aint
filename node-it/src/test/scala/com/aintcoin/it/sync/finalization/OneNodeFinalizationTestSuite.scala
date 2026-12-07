@@ -23,7 +23,7 @@ class OneNodeFinalizationTestSuite extends BaseFreeSpec, OptionValues, ScorexLog
       )
       // Only the committed period's generators vote, and only in a microblock, so the one transfer has to be mined inside that period. Three
       // blocks (as little as 3s while the chain catches up with the clock) were shorter than the test JVM can stall, e.g. on its first signature.
-      .overrides("waves.blockchain.custom.functionality.generation-period-length = 10")
+      .overrides("aint.blockchain.custom.functionality.generation-period-length = 10")
   )
 
   private def node            = dockerNodes().last

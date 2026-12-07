@@ -277,7 +277,7 @@ private[settings] object BlockchainType {
 
 object BlockchainSettings {
   def fromRootConfig(config: Config): BlockchainSettings =
-    ConfigSource.fromConfig(config).at("waves.blockchain").loadOrThrow[BlockchainSettings]
+    ConfigSource.fromConfig(config).at("aint.blockchain").loadOrThrow[BlockchainSettings]
 
   given ConfigReader[BlockchainSettings] = ConfigReader.fromCursor(cur =>
     for {

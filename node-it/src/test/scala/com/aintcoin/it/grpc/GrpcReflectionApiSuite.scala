@@ -16,7 +16,7 @@ class GrpcReflectionApiSuite extends GrpcBaseTransactionSuite {
     NodeConfigs
       .Builder(Default, 1, Seq())
       .overrideBase(_.quorum(0))
-      .overrideBase(_.raw("waves.extensions = [com.wavesplatform.api.grpc.GRPCServerExtension\ncom.aintcoin.events.BlockchainUpdates]"))
+      .overrideBase(_.raw("aint.extensions = [com.wavesplatform.api.grpc.GRPCServerExtension\ncom.aintcoin.events.BlockchainUpdates]"))
       .buildNonConflicting()
 
   test("successful getServerReflectionInfo call for BU") {

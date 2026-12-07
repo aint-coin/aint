@@ -10,7 +10,7 @@ class BlockchainSettingsSpecification extends FlatSpec {
   "BlockchainSettings" should "read custom values" in {
     val config = loadConfig(
       ConfigFactory.parseString(
-        """waves {
+        """aint {
           |  directory = "/waves"
           |  data-directory = "/waves/data"
           |  blockchain {
@@ -87,7 +87,7 @@ class BlockchainSettingsSpecification extends FlatSpec {
   it should "read testnet settings" in {
     val config = loadConfig(
       ConfigFactory.parseString(
-        """waves {
+        """aint {
           |  directory = "/waves"
           |  data-directory = "/waves/data"
           |  blockchain {
@@ -129,7 +129,7 @@ class BlockchainSettingsSpecification extends FlatSpec {
   it should "read mainnet settings" in {
     val config = loadConfig(
       ConfigFactory.parseString(
-        """waves {
+        """aint {
           |  directory = "/waves"
           |  data-directory = "/waves/data"
           |  blockchain {

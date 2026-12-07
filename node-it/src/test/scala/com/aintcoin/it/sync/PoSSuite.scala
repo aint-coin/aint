@@ -291,7 +291,7 @@ class PoSSuite extends BaseFunSuite {
       .overrideBase(
         _.raw(
           s"""
-             |waves {
+             |aint {
              |  blockchain {
              |    custom {
              |      functionality {
@@ -314,7 +314,7 @@ class PoSSuite extends BaseFunSuite {
       )
       .overrideBase(_.nonMiner)
       .withDefault(3)
-      .withSpecial(_.raw("waves.miner.enable = yes"))
+      .withSpecial(_.raw("aint.miner.enable = yes"))
       .buildNonConflicting()
 
   private def generatorSignature(signature: Array[Byte], publicKey: PublicKey): Array[Byte] = {

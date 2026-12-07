@@ -11,7 +11,7 @@ class LightNodeMiningSuite extends BaseFunSuite with TransferSending {
   override def nodeConfigs: Seq[Config] =
     NodeConfigs.newBuilder
       .overrideBase(_.preactivatedFeatures(LightNode.id.toInt -> Height(2)))
-      .overrideBase(_.raw("waves.blockchain.custom.functionality.light-node-block-fields-absence-interval = 2"))
+      .overrideBase(_.raw("aint.blockchain.custom.functionality.light-node-block-fields-absence-interval = 2"))
       .withDefault(1)
       .withSpecial(1, _.lightNode)
       .buildNonConflicting()

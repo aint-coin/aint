@@ -177,7 +177,7 @@ object RewardsTestSuite {
   private val votingInterval   = 4
 
   val configWithIncreasedDesired: Config = ConfigFactory.parseString(
-    s"""waves {
+    s"""aint {
        |  blockchain.custom.functionality {
        |    pre-activated-features = {
        |      ${BlockchainFeatures.BlockReward.id} = $activationHeight
@@ -195,7 +195,7 @@ object RewardsTestSuite {
   )
 
   val configWithDecreasedDesired: Config = ConfigFactory.parseString(
-    s"""waves {
+    s"""aint {
        |  blockchain.custom.functionality {
        |    pre-activated-features = {
        |      ${BlockchainFeatures.BlockReward.id} = $activationHeight

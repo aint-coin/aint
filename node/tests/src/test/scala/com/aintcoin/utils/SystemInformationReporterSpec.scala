@@ -5,7 +5,7 @@ import com.aintcoin.test.FreeSpec
 
 class SystemInformationReporterSpec extends FreeSpec {
   private val config = ConfigFactory.parseString(
-    """waves.miner {
+    """aint.miner {
       |  quorum = 3
       |  private-keys = ["secret"]
       |}
@@ -14,11 +14,11 @@ class SystemInformationReporterSpec extends FreeSpec {
 
   "the logged configuration" - {
     "leaves out the miner's private keys" in {
-      SystemInformationReporter.configForLogs(config).hasPath("waves.miner.private-keys") shouldBe false
+      SystemInformationReporter.configForLogs(config).hasPath("aint.miner.private-keys") shouldBe false
     }
 
     "keeps the rest of the miner settings" in {
-      SystemInformationReporter.configForLogs(config).getInt("waves.miner.quorum") shouldBe 3
+      SystemInformationReporter.configForLogs(config).getInt("aint.miner.quorum") shouldBe 3
     }
   }
 }

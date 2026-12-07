@@ -14,10 +14,10 @@ class LoadApplicationConfigSpec extends FreeSpec {
     val dir  = Files.createTempDirectory("load-app-config")
     val conf = dir.resolve("kamon-on.conf")
     // TESTNET keeps AddressScheme at the test default 'T' for suites running in parallel.
-    Files.writeString(conf, s"""waves { directory = "$dir", blockchain.type = TESTNET, kamon.enable = yes }""")
+    Files.writeString(conf, s"""aint { directory = "$dir", blockchain.type = TESTNET, kamon.enable = yes }""")
 
     val addressScheme = AddressScheme.current
-    val directoryProp = Option(System.getProperty("waves.directory"))
+    val directoryProp = Option(System.getProperty("aint.directory"))
     try {
       val config      = Application.loadApplicationConfig(Some(conf.toFile)).config
       val moduleNames = config.getConfig("kamon.modules").root().keySet().asScala.map(m => config.getString(s"kamon.modules.$m.name"))
@@ -26,7 +26,7 @@ class LoadApplicationConfigSpec extends FreeSpec {
       finally if (leaked.nonEmpty) Await.ready(Kamon.stop(), 30.seconds)
     } finally {
       AddressScheme.current = addressScheme
-      directoryProp.fold(System.clearProperty("waves.directory"))(System.setProperty("waves.directory", _))
+      directoryProp.fold(System.clearProperty("aint.directory"))(System.setProperty("aint.directory", _))
       Files.delete(conf)
       Files.delete(dir)
     }

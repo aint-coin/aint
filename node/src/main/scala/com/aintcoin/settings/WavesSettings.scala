@@ -28,26 +28,26 @@ case class AintSettings(
 
 object AintSettings {
   def fromRootConfig(rootConfig: Config): AintSettings = {
-    val waves             = rootConfig.getConfig("waves")
-    val wavesConfigSource = ConfigSource.fromConfig(waves)
+    val aintConfig       = rootConfig.getConfig("aint")
+    val aintConfigSource = ConfigSource.fromConfig(aintConfig)
 
-    val directory                 = wavesConfigSource.at("directory").loadOrThrow[String]
-    val ntpServer                 = wavesConfigSource.at("ntp-server").loadOrThrow[String]
-    val maxTxErrorLogSize         = wavesConfigSource.at("max-tx-error-log-size").loadOrThrow[Int]
-    val dbSettings                = wavesConfigSource.at("db").loadOrThrow[DBSettings]
-    val extensions                = wavesConfigSource.at("extensions").loadOrThrow[Seq[String]]
-    val extensionsShutdownTimeout = wavesConfigSource.at("extensions-shutdown-timeout").loadOrThrow[FiniteDuration]
-    val networkSettings           = wavesConfigSource.at("network").loadOrThrow[NetworkSettings]
-    val walletSettings            = wavesConfigSource.at("wallet").loadOrThrow[WalletSettings]
-    val blockchainSettings        = wavesConfigSource.at("blockchain").loadOrThrow[BlockchainSettings]
-    val minerSettings             = wavesConfigSource.at("miner").loadOrThrow[MinerSettings]
-    val restAPISettings           = wavesConfigSource.at("rest-api").loadOrThrow[RestAPISettings]
-    val synchronizationSettings   = wavesConfigSource.at("synchronization").loadOrThrow[SynchronizationSettings]
-    val utxSettings               = wavesConfigSource.at("utx").loadOrThrow[UtxSettings]
-    val featuresSettings          = wavesConfigSource.at("features").loadOrThrow[FeaturesSettings]
-    val rewardsSettings           = wavesConfigSource.at("rewards").loadOrThrow[RewardsVotingSettings]
-    val metrics                   = ConfigSource.fromConfig(rootConfig).at("metrics").loadOrThrow[Metrics.Settings] // TODO: Move to waves section
-    val enableLightMode           = wavesConfigSource.at("enable-light-mode").loadOrThrow[Boolean]
+    val directory                 = aintConfigSource.at("directory").loadOrThrow[String]
+    val ntpServer                 = aintConfigSource.at("ntp-server").loadOrThrow[String]
+    val maxTxErrorLogSize         = aintConfigSource.at("max-tx-error-log-size").loadOrThrow[Int]
+    val dbSettings                = aintConfigSource.at("db").loadOrThrow[DBSettings]
+    val extensions                = aintConfigSource.at("extensions").loadOrThrow[Seq[String]]
+    val extensionsShutdownTimeout = aintConfigSource.at("extensions-shutdown-timeout").loadOrThrow[FiniteDuration]
+    val networkSettings           = aintConfigSource.at("network").loadOrThrow[NetworkSettings]
+    val walletSettings            = aintConfigSource.at("wallet").loadOrThrow[WalletSettings]
+    val blockchainSettings        = aintConfigSource.at("blockchain").loadOrThrow[BlockchainSettings]
+    val minerSettings             = aintConfigSource.at("miner").loadOrThrow[MinerSettings]
+    val restAPISettings           = aintConfigSource.at("rest-api").loadOrThrow[RestAPISettings]
+    val synchronizationSettings   = aintConfigSource.at("synchronization").loadOrThrow[SynchronizationSettings]
+    val utxSettings               = aintConfigSource.at("utx").loadOrThrow[UtxSettings]
+    val featuresSettings          = aintConfigSource.at("features").loadOrThrow[FeaturesSettings]
+    val rewardsSettings           = aintConfigSource.at("rewards").loadOrThrow[RewardsVotingSettings]
+    val metrics                   = ConfigSource.fromConfig(rootConfig).at("metrics").loadOrThrow[Metrics.Settings] // TODO: Move to aint section
+    val enableLightMode           = aintConfigSource.at("enable-light-mode").loadOrThrow[Boolean]
 
     AintSettings(
       directory,

@@ -71,7 +71,7 @@ class AddressApiSuite extends BaseTransactionSuite with NTPTime {
   }
 
   test("limit violation requests should be handled correctly") {
-    val limit     = miner.config.getInt("waves.rest-api.transactions-by-address-limit")
+    val limit     = miner.config.getInt("aint.rest-api.transactions-by-address-limit")
     val addresses = List.fill(limit + 1)(firstAddress)
     assertApiError(
       miner.get(s"/addresses/balance?${addresses.map(a => s"address=$a").mkString("&")}"),
@@ -151,5 +151,5 @@ class AddressApiSuite extends BaseTransactionSuite with NTPTime {
 
   import NodeConfigs.*
   override protected def nodeConfigs: Seq[Config] =
-    Seq(BiggestMiner.quorum(0).overrides("waves.rest-api.transactions-by-address-limit = 20"), NotMiner)
+    Seq(BiggestMiner.quorum(0).overrides("aint.rest-api.transactions-by-address-limit = 20"), NotMiner)
 }

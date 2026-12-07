@@ -6,15 +6,15 @@ object SystemInformationReporter extends ScorexLogging {
   def configForLogs(config: Config): Config = {
     val resolved = config.resolve()
     val orig = Seq(
-      "waves",
+      "aint",
       "metrics"
     ).foldLeft(ConfigFactory.empty()) { case (r, path) => r.withFallback(resolved.withOnlyPath(path)) }
 
     Seq(
-      "waves.custom.genesis",
-      "waves.wallet",
-      "waves.miner.private-keys",
-      "waves.rest-api.api-key-hash",
+      "aint.custom.genesis",
+      "aint.wallet",
+      "aint.miner.private-keys",
+      "aint.rest-api.api-key-hash",
       "metrics.influx-db"
     ).foldLeft(orig)(_.withoutPath(_))
   }

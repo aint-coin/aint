@@ -98,11 +98,11 @@ class RebroadcastTransactionSuite extends BaseTransactionSuite with NodesFromDoc
 }
 object RebroadcastTransactionSuite {
   private val configWithRebroadcastAllowed =
-    parseString("waves.synchronization.utx-synchronizer.allow-tx-rebroadcasting = true")
+    parseString("aint.synchronization.utx-synchronizer.allow-tx-rebroadcasting = true")
 
   private val configWithRebroadcastNotAllowed =
-    parseString("waves.synchronization.utx-synchronizer.allow-tx-rebroadcasting = false")
+    parseString("aint.synchronization.utx-synchronizer.allow-tx-rebroadcasting = false")
 
   private def configWithMinimumPeers(n: Int) =
-    parseString(s"waves.rest-api.minimum-peers = $n")
+    parseString(s"aint.rest-api.minimum-peers = $n")
 }

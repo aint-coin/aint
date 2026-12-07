@@ -45,7 +45,7 @@ Two things follow from it:
 1. The image supports Aint Node config customization. To change a config field use corresponding JVM options. JVM options can be sent to JVM using `JAVA_OPTS` environment variable. Please refer to ([complete configuration file](https://github.com/wavesplatform/Waves/blob/HEAD/node/src/main/resources/application.conf)) to get the full path of the configuration item you want to change.
 
     ```
-    docker run -v /docker/aint/aint-data:/var/lib/aint -v /docker/aint/aint-config:/etc/aint -p 6869:6869 -p 6862:6862 -e JAVA_OPTS="-Dwaves.rest-api.enable=yes -Dwaves.wallet.password=myWalletSuperPassword" -ti wavesplatform/wavesnode
+    docker run -v /docker/aint/aint-data:/var/lib/aint -v /docker/aint/aint-config:/etc/aint -p 6869:6869 -p 6862:6862 -e JAVA_OPTS="-Daint.rest-api.enable=yes -Daint.wallet.password=myWalletSuperPassword" -ti wavesplatform/wavesnode
     ```
 
 2. Aint Node is looking for a config in the directory `/etc/aint/aint.conf` which can be mounted using Docker volumes. For custom networks, correct configuration file must be provided when running container. If you use `CUSTOM` network and `/etc/aint/aint.conf` is NOT found Aint Node container will exit.
@@ -63,8 +63,8 @@ The following environment variables can be passed to the container:
 
 | Env variable            | Description                                                                                                                                                                                                  |
 |-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `AINT_WALLET_SEED`     | Base58 encoded seed, sets `-Dwaves.wallet.seed` system property.                                                                                                                                             |
-| `AINT_WALLET_PASSWORD` | Password for the wallet file, sets `-Dwaves.wallet.password` system property.                                                                                                                                |
+| `AINT_WALLET_SEED`     | Base58 encoded seed, sets `-Daint.wallet.seed` system property.                                                                                                                                             |
+| `AINT_WALLET_PASSWORD` | Password for the wallet file, sets `-Daint.wallet.password` system property.                                                                                                                                |
 | `AINT_LOG_LEVEL`       | Node stdout logging level. Available values: `OFF`, `ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`. More details about logging are available [here](https://docs.waves.tech/en/waves-node/logging-configuration). |
 | `AINT_HEAP_SIZE`       | Default Java Heap Size limit in -X Command-line Options notation (`-Xmx=[your value]`). More details [here](https://docs.oracle.com/cd/E13150_01/jrockit_jvm/jrockit/jrdocs/refman/optionX.html).            |
 | `AINT_NETWORK`         | Aint Blockchain network. Available values are `mainnet`, `testnet`, `stagenet`.                                                                                                                             |
@@ -141,7 +141,7 @@ Below command will launch a container:
 - Ports `6868` and `6870` mapped from the host to the container
 
 ```
-docker run -v /docker/aint/aint-data:/var/lib/aint -v /docker/aint/aint-config:/etc/aint -p 6870:6870 -p 6868:6868 -e JAVA_OPTS="-Dwaves.network.declared-address=0.0.0.0:6868 -Dwaves.rest-api.port=6870 -Dwaves.rest-api.bind-address=0.0.0.0 -Dwaves.rest-api.enable=yes" -e AINT_WALLET_PASSWORD=myWalletSuperPassword -e AINT_NETWORK=stagenet -ti wavesplatform/wavesnode
+docker run -v /docker/aint/aint-data:/var/lib/aint -v /docker/aint/aint-config:/etc/aint -p 6870:6870 -p 6868:6868 -e JAVA_OPTS="-Daint.network.declared-address=0.0.0.0:6868 -Daint.rest-api.port=6870 -Daint.rest-api.bind-address=0.0.0.0 -Daint.rest-api.enable=yes" -e AINT_WALLET_PASSWORD=myWalletSuperPassword -e AINT_NETWORK=stagenet -ti wavesplatform/wavesnode
 ```
 
 Check that REST API is up by navigating to the following URL from the host side:
@@ -152,7 +152,7 @@ You can run custom extensions in this way:
 1. Copy all lib/*.jar files from extension to any directory, lets say `plugins`
 2. Add extension class to configuration file, lets say `local.conf`, located in `config` directory containing also `aint.conf`:
 ```hocon
-waves.extensions += com.johndoe.WavesExtension
+aint.extensions += com.johndoe.WavesExtension
 ```
 3. Run `docker run -v "$(pwd)/plugins:/usr/share/aint/lib/plugins" -v "$(pwd)/config:/etc/aint" -i wavesplatform/wavesnode`
 

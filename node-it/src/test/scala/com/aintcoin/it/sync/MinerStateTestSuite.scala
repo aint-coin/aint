@@ -65,7 +65,7 @@ class MinerStateTestSuite extends BaseFunSuite {
 object MinerStateTestSuite {
   import com.aintcoin.it.NodeConfigs.*
   private val minerConfig = ConfigFactory.parseString(s"""
-    |waves {
+    |aint {
     |  synchronization.synchronization-timeout = 10s
     |  blockchain.custom.functionality {
     |    pre-activated-features.1 = 0

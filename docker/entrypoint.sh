@@ -20,10 +20,10 @@ JAVA_ARGS=(
   "-Dlogback.stdout.level=${AINT_LOG_LEVEL}"
   "-Dlogback.file.directory=${WVLOG}"
   -Dlogback.file.level=TRACE
-  -Dwaves.config.directory=/etc/aint
-  "-Dwaves.defaults.blockchain.type=${AINT_NETWORK}"
-  "-Dwaves.directory=${WVDATA}"
-  -Dwaves.rest-api.bind-address=0.0.0.0
+  -Daint.config.directory=/etc/aint
+  "-Daint.defaults.blockchain.type=${AINT_NETWORK}"
+  "-Daint.directory=${WVDATA}"
+  -Daint.rest-api.bind-address=0.0.0.0
 )
 
 # The only line that names the variable in braces: node-it's restartNode appends options to it with sed, quotes
@@ -41,8 +41,8 @@ if [ "$AINT_LOG_JAVA_OPTS" = "true" ] ; then
 fi
 
 # Secrets are added after logging and never go through xargs, so any character in them is passed as is
-[ -n "$AINT_WALLET_SEED" ] && JAVA_ARGS=("-Dwaves.wallet.seed=${AINT_WALLET_SEED}" "${JAVA_ARGS[@]}")
-[ -n "$AINT_WALLET_PASSWORD" ] && JAVA_ARGS=("-Dwaves.wallet.password=${AINT_WALLET_PASSWORD}" "${JAVA_ARGS[@]}")
+[ -n "$AINT_WALLET_SEED" ] && JAVA_ARGS=("-Daint.wallet.seed=${AINT_WALLET_SEED}" "${JAVA_ARGS[@]}")
+[ -n "$AINT_WALLET_PASSWORD" ] && JAVA_ARGS=("-Daint.wallet.password=${AINT_WALLET_PASSWORD}" "${JAVA_ARGS[@]}")
 
 if [ $# -eq 0 ] && [ -f /etc/aint/aint.conf ] ; then
   ARGS=(/etc/aint/aint.conf)

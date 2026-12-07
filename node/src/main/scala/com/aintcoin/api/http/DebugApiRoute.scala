@@ -64,7 +64,7 @@ case class DebugApiRoute(
 
   private lazy val configStr             = configRoot.render(ConfigRenderOptions.concise().setJson(true).setFormatted(true))
   private lazy val fullConfig: JsValue   = Json.parse(configStr)
-  private lazy val wavesConfig: JsObject = Json.obj("waves" -> (fullConfig \ "waves").get)
+  private lazy val wavesConfig: JsObject = Json.obj("aint" -> (fullConfig \ "aint").get)
 
   override val settings: RestAPISettings = ws.restAPISettings
 

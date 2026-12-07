@@ -60,7 +60,7 @@ class NodeRestartTestSuite extends BaseFreeSpec {
 object NodeRestartTestSuite {
   import com.aintcoin.it.NodeConfigs.*
   private val FirstNode = ConfigFactory.parseString(s"""
-                                                         |waves {
+                                                         |aint {
                                                          |  synchronization.synchronization-timeout = 10s
                                                          |  blockchain.custom.functionality {
                                                          |    pre-activated-features.1 = 0
@@ -74,7 +74,7 @@ object NodeRestartTestSuite {
                                                          |}""".stripMargin)
 
   private val SecondNode = ConfigFactory.parseString(s"""
-                                                            |waves {
+                                                            |aint {
                                                             |  synchronization.synchronization-timeout = 10s
                                                             |  blockchain.custom.functionality {
                                                             |    pre-activated-features.1 = 0

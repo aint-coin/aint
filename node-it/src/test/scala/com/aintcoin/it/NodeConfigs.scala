@@ -25,16 +25,16 @@ object NodeConfigs {
 
   extension (c: Config) {
     def overrides(s: String): Config = ConfigFactory.parseString(s).withFallback(c)
-    def quorum(n: Int): Config       = overrides(s"waves.miner.quorum = $n")
+    def quorum(n: Int): Config       = overrides(s"aint.miner.quorum = $n")
     def preactivatedFeatures(fs: PreactivatedFeature*): Config = overrides(
-      s"""waves.blockchain.custom.functionality.pre-activated-features {
+      s"""aint.blockchain.custom.functionality.pre-activated-features {
         ${fs.map(f => s"${f.feature.id} = ${f.activationHeight}").mkString("\n")}
       }"""
     )
     def minAssetInfoUpdateInterval(blocks: Int): Config =
-      overrides(s"waves.blockchain.custom.functionality.min-asset-info-update-interval = $blocks")
+      overrides(s"aint.blockchain.custom.functionality.min-asset-info-update-interval = $blocks")
 
-    def notMiner: Config = overrides("waves.miner.enable = no")
+    def notMiner: Config = overrides("aint.miner.enable = no")
   }
 
   def newBuilder: Builder = Builder(Default, Default.size, Seq.empty)
@@ -75,7 +75,7 @@ object NodeConfigs {
 
       val bc =
         if (totalEntities > 1) baseConfigs
-        else baseConfigs.map(ConfigFactory.parseString("waves.network.max-outbound-connections = 0").withFallback)
+        else baseConfigs.map(ConfigFactory.parseString("aint.network.max-outbound-connections = 0").withFallback)
 
       val (defaultNodes: Seq[Config], specialNodes: Seq[Config]) = bc.zipWithIndex
         .collect { case (x, i) if NonConflictingNodes.contains(i + 1) => x }
@@ -89,19 +89,19 @@ object NodeConfigs {
 
   object Templates {
     def raw(x: String): String = x
-    def quorum(n: Int): String = s"waves.miner.quorum = $n"
+    def quorum(n: Int): String = s"aint.miner.quorum = $n"
     def preactivatedFeatures(f: (Int, Height)*): String = {
       s"""
-         |waves.blockchain.custom.functionality.pre-activated-features {
+         |aint.blockchain.custom.functionality.pre-activated-features {
          ${f.map { case (id, height) => s"|  $id = $height" }.mkString("\n")}
          |}""".stripMargin
     }
     def minAssetInfoUpdateInterval(blocks: Int): String =
-      s"waves.blockchain.custom.functionality.min-asset-info-update-interval = $blocks"
+      s"aint.blockchain.custom.functionality.min-asset-info-update-interval = $blocks"
 
-    val nonMiner: String = "waves.miner.enable = no"
+    val nonMiner: String = "aint.miner.enable = no"
 
-    val lightNode: String = "waves.enable-light-mode = true"
+    val lightNode: String = "aint.enable-light-mode = true"
   }
 
 }

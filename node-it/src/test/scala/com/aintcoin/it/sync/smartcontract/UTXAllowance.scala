@@ -65,7 +65,7 @@ class UTXAllowance extends BaseFreeSpec {
 object UTXAllowance {
   import com.aintcoin.it.NodeConfigs.*
   private val FirstNode = ConfigFactory.parseString(s"""
-                                                         |waves {
+                                                         |aint {
                                                          |  utx.allow-transactions-from-smart-accounts = false
                                                          |  miner {
                                                          |      quorum = 0
@@ -74,7 +74,7 @@ object UTXAllowance {
                                                          |}""".stripMargin)
 
   private val SecondNode = ConfigFactory.parseString(s"""
-                                                          |waves {
+                                                          |aint {
                                                           |  utx.allow-transactions-from-smart-accounts = true
                                                           |  miner {
                                                           |      enable = no

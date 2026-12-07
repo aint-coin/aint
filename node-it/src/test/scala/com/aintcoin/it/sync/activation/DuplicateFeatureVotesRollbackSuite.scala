@@ -45,7 +45,7 @@ class DuplicateFeatureVotesRollbackSuite extends BaseFreeSpec with ActivationSta
   override protected def publishNetworkPort: Boolean = true
 
   override protected def nodeConfigs: Seq[Config] =
-    Seq(BiggestMiner.overrides(s"""waves {
+    Seq(BiggestMiner.overrides(s"""aint {
                                   |  blockchain.custom.functionality {
                                   |    feature-check-blocks-period = $votingInterval
                                   |    blocks-for-feature-activation = $blocksForActivation

@@ -153,7 +153,7 @@ object TransactionsGeneratorApp extends ScoptImplicits {
     val wavesSettings = Application.loadApplicationConfig(if (externalConf.isFile) Some(externalConf) else None)
 
     val defaultConfig =
-      ConfigSource.fromConfig(wavesSettings.config).at("waves.generator").loadOrThrow[GeneratorSettings]
+      ConfigSource.fromConfig(wavesSettings.config).at("aint.generator").loadOrThrow[GeneratorSettings]
 
     parser.parse(args, defaultConfig) match {
       case None => parser.failure("Failed to parse command line parameters")

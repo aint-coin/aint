@@ -71,7 +71,7 @@ class NetworkSeparationTestSuite extends BaseFreeSpec, ScorexLogging {
 object NetworkSeparationTestSuite {
   import com.aintcoin.it.NodeConfigs.*
   private val woFeatureConfig = ConfigFactory.parseString(s"""
-                                                            |waves {
+                                                            |aint {
                                                             |  synchronization.synchronization-timeout = 10s
                                                             |  blockchain.custom.functionality {
                                                             |    pre-activated-features = {
@@ -83,7 +83,7 @@ object NetworkSeparationTestSuite {
                                                             |}""".stripMargin)
 
   private val withFeatureConfig = ConfigFactory.parseString(s"""
-                                                               |waves {
+                                                               |aint {
                                                                |  synchronization.synchronization-timeout = 10s
                                                                |  blockchain.custom.functionality {
                                                                |    pre-activated-features = {

@@ -41,7 +41,7 @@ object SeveralAccountMiningSuite {
 
   private val minerConfig =
     ConfigFactory.parseString(s"""
-                                 |waves {
+                                 |aint {
                                  |  blockchain.custom.genesis {
                                  |     average-block-delay = 3s
                                  |  }
@@ -57,7 +57,7 @@ object SeveralAccountMiningSuite {
 
   private val nonMinerConfig =
     ConfigFactory.parseString(s"""
-                                 |waves {
+                                 |aint {
                                  |  blockchain.custom.genesis {
                                  |     average-block-delay = 3s
                                  |  }

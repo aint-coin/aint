@@ -94,14 +94,14 @@ object CustomFeeTransactionSuite {
 
   private val assetId = assetTx.id()
 
-  private val minerConfig = ConfigFactory.parseString(s"""waves.fees.transfer.$assetId = 100000
-                                                         |waves.blockchain.custom.functionality {
+  private val minerConfig = ConfigFactory.parseString(s"""aint.fees.transfer.$assetId = 100000
+                                                         |aint.blockchain.custom.functionality {
                                                          |  feature-check-blocks-period = $featureCheckBlocksPeriod
                                                          |  blocks-for-feature-activation = $featureCheckBlocksPeriod
                                                          |  pre-activated-features = { 7 = 0, 14 = 1000000 }
                                                          |}""".stripMargin)
 
-  private val notMinerConfig = ConfigFactory.parseString("waves.miner.enable=no").withFallback(minerConfig)
+  private val notMinerConfig = ConfigFactory.parseString("aint.miner.enable=no").withFallback(minerConfig)
 
   val Configs: Seq[Config] = Seq(
     minerConfig.withFallback(Default.head),

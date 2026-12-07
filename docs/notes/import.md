@@ -14,7 +14,7 @@ The importer logs the file offset it starts reading from (`Opening import file: 
 
 Profile with the JProfiler agent started from a config file (`-agentpath:...=config=jprofiler_config.xml`), and take intermediate snapshots with `jpcontroller -n <pid>` (`saveSnapshot <path>`): attaching another session replaces the agent's settings and drops what it recorded. A periodic snapshot is a `<timer intervalTime="10" intervalTimeUnit="m">` trigger; the period is in attributes, and an unknown child element is ignored. On macOS, JProfiler's async sampling puts 40 to 50% of the appender into the `write` syscall under RocksDB's WAL while RocksDB's own timers measure a few percent, so take proportions from Linux profiles and the database share from RocksDB statistics.
 
-`waves.db.rocksdb.enable-statistics = true` writes RocksDB statistics to `<data>/LOG`, but only every `stats_dump_period_sec` (600 s by default, not configurable here). `rocksdb.db.write.micros`, `rocksdb.db.multiget.micros`, `rocksdb.db.get.micros` and `rocksdb.sst.read.micros` show where the database time goes; the per column family `flush_started` events count the keys each family receives.
+`aint.db.rocksdb.enable-statistics = true` writes RocksDB statistics to `<data>/LOG`, but only every `stats_dump_period_sec` (600 s by default, not configurable here). `rocksdb.db.write.micros`, `rocksdb.db.multiget.micros`, `rocksdb.db.get.micros` and `rocksdb.sst.read.micros` show where the database time goes; the per column family `flush_started` events count the keys each family receives.
 
 ## Where the time goes
 
@@ -46,7 +46,7 @@ A full testnet import with all the changes, on an Apple silicon Mac with `rocksd
 - Per column family: L0 file count and pending compaction in MB. Totals over all column families: block cache usage and memtable size in MB. Running compactions and flushes.
 - Per state cache (the Guava caches in `Caches` and `RocksDBWriter`, named in `Caches.cacheStats`): hit rate, misses/s and evictions/s.
 
-Everything except height, throughput and complexity needs `waves.db.rocksdb.enable-statistics = true`; without it those lines stay at 0. The gauges come from RocksDB properties, which need no statistics. `num-files-at-level<N>` is a string property: `getLongProperty` throws `NotFound` for it, and a throwing telemetry aborts the whole sample.
+Everything except height, throughput and complexity needs `aint.db.rocksdb.enable-statistics = true`; without it those lines stay at 0. The gauges come from RocksDB properties, which need no statistics. `num-files-at-level<N>` is a string property: `getLongProperty` throws `NotFound` for it, and a throwing telemetry aborts the whole sample.
 
 To record it, start the agent from a config file as above and add a probe recording action to the session's `jvmStart` trigger, next to `startRecording`:
 

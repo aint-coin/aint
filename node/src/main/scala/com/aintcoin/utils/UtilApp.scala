@@ -260,7 +260,7 @@ object UtilApp {
             .action((h, c) => c.copy(height = Some(Height(h))))
         ),
       cmd("state-hash")
-        .text("Prints the debug state hash JSON (requires waves.db.store-state-hashes); the node must be stopped")
+        .text("Prints the debug state hash JSON (requires aint.db.store-state-hashes); the node must be stopped")
         .action((_, c) => c.copy(mode = Mode.StateHash, inputData = Input.Str("")))
         .children(
           arg[Int]("<height>")

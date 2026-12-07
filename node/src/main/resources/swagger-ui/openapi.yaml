@@ -261,7 +261,7 @@ paths:
       summary: Multiple accounts balances
       description: >-
         Get regular balances for multiple addresses. Max number of addresses is
-        set by `waves.rest-api.transactions-by-address-limit`, 1000 by default
+        set by `aint.rest-api.transactions-by-address-limit`, 1000 by default
       operationId: getMultipleBalancesViaPost
       requestBody:
         content:
@@ -607,7 +607,7 @@ paths:
       description: >-
         Get the minimum regular balance at a given address for {confirmations}
         blocks back from the current height. Max number of confirmations is set
-        by `waves.db.max-rollback-depth`, 2000 by default
+        by `aint.db.max-rollback-depth`, 2000 by default
       operationId: getConfirmedRegularBalance
       parameters:
         - $ref: '#/components/parameters/address'
@@ -640,7 +640,7 @@ paths:
       description: >-
         Get the minimum effective balance at a given address for {confirmations}
         blocks from the current height. Max number of confirmations is set by
-        `waves.db.max-rollback-depth`, 2000 by default
+        `aint.db.max-rollback-depth`, 2000 by default
       operationId: getConfirmedEffectiveBalance
       parameters:
         - $ref: '#/components/parameters/address'
@@ -1402,7 +1402,7 @@ paths:
       summary: Transaction statuses
       description: >-
         Get transaction statuses by their ID. Max number of transactions is set
-        by `waves.rest-api.transactions-by-address-limit`, 1000 by
+        by `aint.rest-api.transactions-by-address-limit`, 1000 by
         default.<br>Transactions in the response are in the same order as in the
         request.
       operationId: getTxStatusesViaPost
@@ -1503,7 +1503,7 @@ paths:
       summary: Transactions info
       description: >-
         Get transactions by IDs. Max number of transactions is set
-        by `waves.rest-api.transactions-by-address-limit`, 1000 by
+        by `aint.rest-api.transactions-by-address-limit`, 1000 by
         default.<br>Transactions in the response are in the same order as in the
         request.
       operationId: getTxsViaPost
@@ -1674,7 +1674,7 @@ paths:
       description: >-
         Get a list of the latest transactions involving a given address. Max
         number of transactions is set by
-        `waves.rest-api.transactions-by-address-limit`, 1000 by default. For
+        `aint.rest-api.transactions-by-address-limit`, 1000 by default. For
         pagination, use the field {after}
       operationId: getTxsByAddress
       parameters:
@@ -2674,7 +2674,7 @@ paths:
       description: >-
         Get asset balance distribution by addresses at a given height. Max
         number of addresses is set by
-        `waves.rest-api.distribution-address-limit`, 1000 by default. For
+        `aint.rest-api.distribution-address-limit`, 1000 by default. For
         pagination, use the field {after}
       operationId: getAssetDistribution
       parameters:
@@ -2683,7 +2683,7 @@ paths:
           in: path
           description: >-
             For balance at height requests. Max number of blocks back from the
-            current height is set by `waves.rest-api.distribution-address-limit`, 1000 by
+            current height is set by `aint.rest-api.distribution-address-limit`, 1000 by
             default
           required: true
           schema:
@@ -3097,7 +3097,7 @@ paths:
       summary: State hash
       description: >-
         Get state hash at height. Available only if node configuration contains
-        `waves.db.store-state-hashes = true` option
+        `aint.db.store-state-hashes = true` option
       operationId: getStateHash
       parameters:
         - name: height
@@ -3120,7 +3120,7 @@ paths:
       summary: Last block state hash
       description: >-
         Get state hash of the last block. Available only if node configuration contains
-        `waves.db.store-state-hashes = true` option
+        `aint.db.store-state-hashes = true` option
       operationId: getStateHashLast
       responses:
         '200':
@@ -3136,7 +3136,7 @@ paths:
       summary: Ban peer
       description: >-
         Move a given peer to the ban list for the time specified in
-        `waves.network.black-list-residence-time`, 15 min by default. The
+        `aint.network.black-list-residence-time`, 15 min by default. The
         connection to the peer is immediately closed (if it was open)
       operationId: banPeer
       requestBody:
@@ -3203,7 +3203,7 @@ paths:
       summary: History of regular balance
       description: >-
         Get history of the regular balance at a given address. Max depth is set
-        by `waves.db.max-rollback-depth`, 2000 by default
+        by `aint.db.max-rollback-depth`, 2000 by default
       operationId: getBalanceHistory
       parameters:
         - $ref: '#/components/parameters/address'
@@ -3245,7 +3245,7 @@ paths:
       summary: Regular address balance at the height
       description: >-
         Regular address balance at the height. Max number of blocks back from
-        the current height is set by `waves.db.max-rollback-depth`, 2000 by
+        the current height is set by `aint.db.max-rollback-depth`, 2000 by
         default
       operationId: getAintDistributionAtHeight
       parameters:
@@ -3289,7 +3289,7 @@ paths:
       summary: Rollback to height
       description: >-
         Removes all blocks after a given height. Max number of blocks back from
-        the current height is set by `waves.db.max-rollback-depth`, 2000 by
+        the current height is set by `aint.db.max-rollback-depth`, 2000 by
         default
       operationId: rollbackToHeight
       requestBody:

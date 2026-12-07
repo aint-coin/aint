@@ -205,13 +205,13 @@ class Docker(
 
   private def startNodeInternal(nodeConfig: Config, autoConnect: Boolean = true): DockerNode =
     try {
-      val nodeName = nodeConfig.getString("waves.network.node-name")
+      val nodeName = nodeConfig.getString("aint.network.node-name")
       val peersOverrides = if (autoConnect) {
         val otherAddrs = peersFor(nodeName)
 
         ConfigFactory
           .parseMap(Map("known-peers" -> otherAddrs.map(addr => s"${addr.getHostString}:${addr.getPort}").asJava).asJava)
-          .atPath("waves.network")
+          .atPath("aint.network")
       } else ConfigFactory.empty()
 
       val overrides = peersOverrides
@@ -225,7 +225,7 @@ class Docker(
         .withFallback(defaultReference())
         .resolve()
 
-      val networkPort          = actualConfig.getString("waves.network.port")
+      val networkPort          = actualConfig.getString("aint.network.port")
       val internalDebuggerPort = 5005
 
       val nodeNumber = nodeName.replace("node", "").toInt
@@ -233,11 +233,11 @@ class Docker(
 
       val javaOptions = Option(System.getenv("CONTAINER_JAVA_OPTS")).getOrElse("")
       val configOverrides: String = {
-        val ntpServer    = Option(System.getenv("NTP_SERVER")).fold("")(x => s"-Dwaves.ntp-server=$x ")
-        val maxCacheSize = Option(System.getenv("MAX_CACHE_SIZE")).fold("")(x => s"-Dwaves.max-cache-size=$x ")
+        val ntpServer    = Option(System.getenv("NTP_SERVER")).fold("")(x => s"-Daint.ntp-server=$x ")
+        val maxCacheSize = Option(System.getenv("MAX_CACHE_SIZE")).fold("")(x => s"-Daint.max-cache-size=$x ")
 
         var config = s"$javaOptions ${renderProperties(asProperties(overrides))} " +
-          s"-Dlogback.stdout.level=TRACE -Dlogback.file.level=OFF -Dwaves.network.declared-address=$ip:$networkPort $ntpServer $maxCacheSize"
+          s"-Dlogback.stdout.level=TRACE -Dlogback.file.level=OFF -Daint.network.declared-address=$ip:$networkPort $ntpServer $maxCacheSize"
 
         // Debugger
         if (enableDebugger) config += s"-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:$internalDebuggerPort "
@@ -256,11 +256,11 @@ class Docker(
       // outbound connections; publishing all of them for every node can exhaust it under parallel suites and fail
       // container starts with "address already in use". Publish only what this node is actually reached by from the
       // host - the extensions a suite enables say which servers are even running inside it.
-      val extensions = actualConfig.getStringList("waves.extensions").asScala.toSeq
+      val extensions = actualConfig.getStringList("aint.extensions").asScala.toSeq
       val publishedPorts = Seq(
-        Some(actualConfig.getInt("waves.rest-api.port")),
-        Option.when(extensions.contains(GrpcExtension))(actualConfig.getInt("waves.grpc.port")),
-        Option.when(extensions.contains(BlockchainUpdatesExtension))(actualConfig.getInt("waves.blockchain-updates.grpc-port")),
+        Some(actualConfig.getInt("aint.rest-api.port")),
+        Option.when(extensions.contains(GrpcExtension))(actualConfig.getInt("aint.grpc.port")),
+        Option.when(extensions.contains(BlockchainUpdatesExtension))(actualConfig.getInt("aint.blockchain-updates.grpc-port")),
         Option.when(publishNetworkPort)(networkPort.toInt),
         Option.when(enableDebugger)(internalDebuggerPort)
       ).flatten.distinct
@@ -601,7 +601,7 @@ object Docker {
   private val propsMapper = new JavaPropsMapper
 
   val configTemplate: Config   = parseResources("template.conf")
-  val initialWavesAmount: Long = configTemplate.getLong("waves.blockchain.custom.genesis.initial-balance")
+  val initialWavesAmount: Long = configTemplate.getLong("aint.blockchain.custom.genesis.initial-balance")
 
   def genesisOverride(featuresConfig: Option[Config] = None): Config = {
     // Starting a node and applying the genesis block takes a non-negligible amount of time. If we do not introduce an offset,
@@ -618,14 +618,14 @@ object Docker {
     val offsetMs        = 12_000
     val genesisTs: Long = System.currentTimeMillis() + offsetMs
 
-    val timestampOverrides = parseString(s"""waves.blockchain.custom.genesis {
+    val timestampOverrides = parseString(s"""aint.blockchain.custom.genesis {
                                             |  timestamp = $genesisTs
                                             |  block-timestamp = $genesisTs
                                             |  signature = null # To calculate it in Block.genesis
                                             |}""".stripMargin)
 
     val genesisConfig = timestampOverrides.withFallback(configTemplate)
-    val gs            = ConfigSource.fromConfig(genesisConfig).at("waves.blockchain.custom.genesis").loadOrThrow[GenesisSettings]
+    val gs            = ConfigSource.fromConfig(genesisConfig).at("aint.blockchain.custom.genesis").loadOrThrow[GenesisSettings]
     val featuresConfigAdjusted = featuresConfig
       .map(_.withFallback(configTemplate))
       .getOrElse(configTemplate)
@@ -633,7 +633,7 @@ object Docker {
     val features =
       ConfigSource
         .fromConfig(featuresConfigAdjusted)
-        .at("waves.blockchain.custom.functionality.pre-activated-features")
+        .at("aint.blockchain.custom.functionality.pre-activated-features")
         .loadOrThrow[Map[Short, Int]]
 
     val isRideV6Activated          = features.get(BlockchainFeatures.RideV6.id).contains(0)
@@ -641,19 +641,19 @@ object Docker {
 
     val genesisSignature = Block.genesis(gs, isRideV6Activated, isTxStateSnapshotActivated).explicitGet().id()
 
-    parseString(s"waves.blockchain.custom.genesis.signature = $genesisSignature").withFallback(timestampOverrides)
+    parseString(s"aint.blockchain.custom.genesis.signature = $genesisSignature").withFallback(timestampOverrides)
   }
 
   AddressScheme.current = new AddressScheme {
     override val chainId: Byte =
-      ConfigSource.fromConfig(configTemplate).at("waves.blockchain.custom.address-scheme-character").loadOrThrow[String].charAt(0).toByte
+      ConfigSource.fromConfig(configTemplate).at("aint.blockchain.custom.address-scheme-character").loadOrThrow[String].charAt(0).toByte
   }
 
   def apply(owner: Class[?], suiteConfig: Config = empty, extensions: Seq[String] = Seq.empty, publishNetworkPort: Boolean = false): Docker =
     new Docker(
       suiteConfig =
         if (extensions.isEmpty) suiteConfig
-        else ConfigFactory.parseString(extensions.mkString("waves.extensions = [", ", ", "]")).withFallback(suiteConfig),
+        else ConfigFactory.parseString(extensions.mkString("aint.extensions = [", ", ", "]")).withFallback(suiteConfig),
       tag = owner.getSimpleName,
       publishNetworkPort = publishNetworkPort
     )

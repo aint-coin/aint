@@ -577,13 +577,13 @@ object Application extends ScorexLogging {
     val config              = loadConfig(maybeExternalConfig.getOrElse(None))
 
     // DO NOT LOG BEFORE THIS LINE, THIS PROPERTY IS USED IN logback.xml
-    System.setProperty("waves.directory", config.getString("waves.directory"))
-    if (config.hasPath("waves.config.directory")) System.setProperty("waves.config.directory", config.getString("waves.config.directory"))
+    System.setProperty("aint.directory", config.getString("aint.directory"))
+    if (config.hasPath("aint.config.directory")) System.setProperty("aint.config.directory", config.getString("aint.config.directory"))
 
     maybeExternalConfig match {
       case Success(None) =>
-        val currentBlockchainType = Try(ConfigFactory.defaultOverrides().getString("waves.blockchain.type"))
-          .orElse(Try(ConfigFactory.defaultOverrides().getString("waves.defaults.blockchain.type")))
+        val currentBlockchainType = Try(ConfigFactory.defaultOverrides().getString("aint.blockchain.type"))
+          .orElse(Try(ConfigFactory.defaultOverrides().getString("aint.defaults.blockchain.type")))
           .map(_.toUpperCase)
           .getOrElse("TESTNET")
 
