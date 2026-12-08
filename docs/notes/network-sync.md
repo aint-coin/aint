@@ -1,5 +1,5 @@
 ---
-purpose: Implementation notes for block id lists on the wire and for diagnosing a stalled node-to-node sync
+purpose: Implementation notes for block id lists on the wire, message size limits, and for diagnosing a stalled node-to-node sync
 ---
 
 # One message per block id shape
@@ -11,6 +11,10 @@ The choice used to be made by the *remote's* handshake version (`>= 1.2.0`, upst
 Both ends must run a build with this fix. An older peer truncates the reply with its own encoder, so neither a version announcement nor decoder tolerance gets an extension out of it, and announcing 1.2.0 to it only turns the truncation into that `isValidByte` assertion.
 
 The one thing the pruning cannot express is a fork whose only common block is the genesis, asked from a node above height 1: its anchors are proto ids, the genesis anchor is dropped, and a peer that shares none of them answers with an empty list, which `RxExtensionLoader` reads as "peer is likely on a fork" and answers with a blacklist. Such a node has to be rolled back or resynced instead. Lifting that would mean a length prefix wider than a byte in `BlockIdSeqSpec`, i.e. a message format that older builds cannot parse at all.
+
+# Payload limits have to grow with ML-DSA
+
+`LegacyFrameCodec` rejects a frame that declares more bytes than its spec allows (`<spec> message length <n> exceeds <max>`) and then blacklists and closes the connection, so every `maxLength` has to be derived from `crypto.{KeyLength,SignatureLength,DigestLength}` instead of the Curve25519 constants upstream counted with. Two were left at their legacy values and killed every connection that carried them: `MicroBlockInvSpec` capped an inv at 300 bytes, while a sender key (2592), two ids and an ML-DSA signature serialize to 7283, and `PBTransactionSpec` capped a signed transaction at `DataTransaction.MaxBytes * 1.2` (184320), while a data transaction with the maximum eight ML-DSA proofs serializes to about 203031. Both surface as one `Malformed network message` warning per connection attempt and look like a sync stall, but the blocks never reach the extension loader: the peer is dropped on its first microblock inv or large transaction. `BasicMessagesRepoSpec` rebuilds the largest payload each spec can carry and asserts it fits.
 
 # Diagnosing a stalled sync
 

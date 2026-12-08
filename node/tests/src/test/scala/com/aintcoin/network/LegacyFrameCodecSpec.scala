@@ -2,6 +2,7 @@ package com.aintcoin.network
 
 import java.net.InetSocketAddress
 
+import com.aintcoin.common.state.ByteStr
 import com.aintcoin.network.message.{MessageSpec, Message as ScorexMessage}
 import com.aintcoin.test.FreeSpec
 import com.aintcoin.transaction.Asset.Waves
@@ -81,6 +82,22 @@ class LegacyFrameCodecSpec extends FreeSpec {
     ch.writeInbound(buff2)
 
     ch.inboundMessages().size() shouldEqual 2
+  }
+
+  // The sender key is 2592 bytes and the signature 4627, so the frame carries 7283 bytes of payload, far above the
+  // 300 bytes upstream reserved for the Curve25519 message; a stale bound blacklists the peer on its first inv
+  "should handle a microblock inv with an ML-DSA sender key and signature" in {
+    val inv   = MicroBlockInv(accountGen.sample.get, ByteStr(bytes32gen.sample.get), ByteStr(bytes32gen.sample.get))
+    val codec = new LegacyFrameCodecL1(PeerDatabase.NoOp, 3.minutes)
+
+    val buff = Unpooled.buffer
+    write(buff, inv, MicroBlockInvSpec)
+
+    val ch = new EmbeddedChannel(codec)
+    ch.writeInbound(buff)
+
+    MicroBlockInvSpec.deserializeData(ch.readInbound[RawBytes]().data).get shouldBe inv
+    ch.isOpen shouldBe true
   }
 
   "should pack update asset info in PB message" in {

@@ -3,7 +3,7 @@ package com.aintcoin.network
 import com.google.common.primitives.Ints
 import com.google.protobuf.{ByteString, CodedOutputStream, WireFormat}
 import com.aintcoin.common.state.ByteStr
-import com.aintcoin.crypto.{DigestLength, SignatureLength}
+import com.aintcoin.crypto.{DigestLength, KeyLength, SignatureLength}
 import com.aintcoin.mining.MiningConstraints
 import com.wavesplatform.protobuf.block.*
 import com.wavesplatform.protobuf.transaction.*
@@ -97,8 +97,8 @@ class BasicMessagesRepoSpec extends FreeSpec {
   "GetBlockIdsSpec" - {
     def roundTrip(ids: Seq[ByteStr]) = GetBlockIdsSpec.deserializeData(GetBlockIdsSpec.serializeData(GetSignatures(ids)))
 
-    "decodes a mix of 32- and 64-byte ids" in {
-      val ids = Seq(bytes32gen.sample.get, bytes64gen.sample.get).map(ByteStr(_))
+    "decodes a list of digest-sized ids" in {
+      val ids = Seq.fill(2)(ByteStr(bytes32gen.sample.get))
       roundTrip(ids).get.signatures shouldBe ids
     }
 
@@ -137,8 +137,38 @@ class BasicMessagesRepoSpec extends FreeSpec {
   }
 
   "GetSignaturesSpec decodes the most signatures a message may carry" in {
-    val sigs = Seq.fill(200)(ByteStr(bytes64gen.sample.get))
+    val sigs = Seq.fill(200)(ByteStr(byteArrayGen(SignatureLength).sample.get))
     GetSignaturesSpec.deserializeData(GetSignaturesSpec.serializeData(GetSignatures(sigs))).get.signatures shouldBe sigs
+  }
+
+  "MicroBlockInvSpec" - {
+    def roundTrip(inv: MicroBlockInv) = MicroBlockInvSpec.deserializeData(MicroBlockInvSpec.serializeData(inv))
+
+    "carries a sender key, two digest-sized ids and an ML-DSA signature" in {
+      val inv   = MicroBlockInv(accountGen.sample.get, ByteStr(bytes32gen.sample.get), ByteStr(bytes32gen.sample.get))
+      val bytes = MicroBlockInvSpec.serializeData(inv)
+
+      bytes.length shouldBe (KeyLength + (DigestLength * 2) + SignatureLength)
+      bytes.length should be <= MicroBlockInvSpec.maxLength
+      roundTrip(inv).get shouldBe inv
+    }
+
+    "decodes the signature-sized ids of an inv above the proto version" in {
+      val inv = MicroBlockInv(
+        accountGen.sample.get.publicKey,
+        ByteStr(byteArrayGen(SignatureLength).sample.get),
+        ByteStr(byteArrayGen(SignatureLength).sample.get),
+        ByteStr(byteArrayGen(SignatureLength).sample.get)
+      )
+
+      MicroBlockInvSpec.serializeData(inv).length should be <= MicroBlockInvSpec.maxLength
+      roundTrip(inv).get shouldBe inv
+    }
+
+    "rejects a payload of any other length" in {
+      val bytes = new Array[Byte](KeyLength + (DigestLength * 2) + SignatureLength - 1)
+      MicroBlockInvSpec.deserializeData(bytes) should be a Symbol("failure")
+    }
   }
 
   "id-carrying requests reject ids of a wrong length" in {

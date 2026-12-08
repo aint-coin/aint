@@ -268,7 +268,8 @@ object MicroBlockInvSpec extends MessageSpec[MicroBlockInv] {
   override def serializeData(inv: MicroBlockInv): Array[Byte] =
     inv.sender.arr ++ inv.totalBlockId.arr ++ inv.reference.arr ++ inv.signature.arr
 
-  override val maxLength: Int = 300
+  // Sender key, two ids and an ML-DSA signature. Either id may still be signature-shaped, so bound the larger shape
+  override val maxLength: Int = KeyLength + SignatureLength * 3
 }
 
 object MicroBlockRequestSpec extends MessageSpec[MicroBlockRequest] {
@@ -327,8 +328,9 @@ object PBMicroBlockSpec extends MessageSpec[MicroBlockResponse] {
 object PBTransactionSpec extends MessageSpec[Transaction] {
   override val messageCode: MessageCode = 31: Byte
 
-  // 624 + DataTransaction.MaxProtoBytes + 5 + 100 // Signed (8 proofs) PBTransaction + max DataTransaction.DataEntry + max proto serialization meta + gap
-  override val maxLength: Int = (DataTransaction.MaxBytes * 1.2).toInt
+  // Signed (8 proofs) PBTransaction + max DataTransaction.DataEntry + max proto serialization meta + gap.
+  // Each proof is an ML-DSA signature behind its own tag and length prefix, so it no longer fits the 1.2 factor alone
+  override val maxLength: Int = DataTransaction.MaxProtoBytes + Proofs.MaxProofs * (Proofs.MaxProofSize + 4) + 1024
 
   override def deserializeData(bytes: Array[MessageCode]): Try[Transaction] =
     PBTransactions.tryToVanilla(PBSignedTransaction.parseFrom(bytes))
@@ -438,12 +440,12 @@ object BasicMessagesRepo {
 
     protected def codeOf(msg: AnyRef): Option[Byte] = {
       val aux: PartialFunction[AnyRef, Byte] = {
-        case x: RawBytes                          => x.code
-        case _: Transaction                       => TransactionSpec.messageCode
-        case _: BigInt | _: LocalScoreChanged     => ScoreSpec.messageCode
-        case _: Block | _: BlockForged            => BlockSpec.messageCode
-        case x: com.aintcoin.network.Message => specsByClasses(x.getClass).messageCode
-        case _: Handshake                         => HandshakeSpec.messageCode
+        case x: RawBytes                      => x.code
+        case _: Transaction                   => TransactionSpec.messageCode
+        case _: BigInt | _: LocalScoreChanged => ScoreSpec.messageCode
+        case _: Block | _: BlockForged        => BlockSpec.messageCode
+        case x: com.aintcoin.network.Message  => specsByClasses(x.getClass).messageCode
+        case _: Handshake                     => HandshakeSpec.messageCode
       }
 
       aux.lift(msg)
