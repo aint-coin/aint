@@ -42,7 +42,8 @@ object ContractLimits {
   val MaxDeclarationNameInBytes = 255
 
   // Data 0.001 per kilobyte, rounded up, fee for CI is 0.005
-  val MaxInvokeScriptSizeInBytes: Int = 5 * 1024
+  // The 5 KiB payload budget plus the ML-DSA sender key (2592) and proof (4627) that a v1 invoke serializes.
+  val MaxInvokeScriptSizeInBytes: Int = 5 * 1024 + 2592 + 4627
   val MaxWriteSetSizeInBytes: Int     = 5 * 1024
   val MaxWriteSetSize: Int            = 100
 

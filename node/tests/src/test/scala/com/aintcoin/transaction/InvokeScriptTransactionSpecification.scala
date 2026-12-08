@@ -301,8 +301,16 @@ class InvokeScriptTransactionSpecification extends PropSpec {
     ) should produce("is unsupported")
   }
 
+  // A version-1 invoke serializes a 2592-byte public key and a 4627-byte ML-DSA proof, about 7.3 KB in total,
+  // so the Curve25519-era 5 KiB cap rejected every signed invoke transaction.
+  property("accepts a signed invoke transaction larger than 5 KiB") {
+    val signed = createInvoke()
+    signed.bytes().length should be > (5 * 1024)
+    signed.validatedEither should beRight
+  }
+
   property("can't be more 5kb") {
-    val largeString = "abcde" * 1024
+    val largeString = "abcde" * 2500
     val pk          = KeyPair("test8".getBytes("UTF-8")).publicKey
     InvokeScriptTransaction.create(
       1.toByte,
@@ -315,7 +323,7 @@ class InvokeScriptTransactionSpecification extends PropSpec {
       1,
       Proofs.empty,
       AddressScheme.current.chainId
-    ) should produce("InvokeScriptTransaction bytes length = 5223 exceeds limit = 5120")
+    ) should produce(s"exceeds limit = ${ContractLimits.MaxInvokeScriptSizeInBytes}")
   }
 
   property("can't have zero amount") {

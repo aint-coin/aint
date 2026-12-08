@@ -26,6 +26,7 @@ zk-SNARKs are removed: the `groth16Verify` and `bn256Groth16Verify` RIDE builtin
 
 The key and signature growth broke several size limits and fixtures, all re-tuned:
 - `BasicMessagesRepo.maxLength` = `DataTransaction.MaxBytes + Proofs.MaxProofs * crypto.SignatureLength + crypto.KeyLength + 1024`.
+- `ContractLimits.MaxInvokeScriptSizeInBytes` = `5 * 1024 + 2592 + 4627`: `InvokeScriptTxValidator` measures the whole v1 invoke bytes, which carry the ML-DSA key and proof, so the Curve25519-era 5 KiB cap left no room for a signature and rejected every invoke transaction on the network. The 5 KiB payload budget stays; only the crypto overhead is added on top (for v2, which is measured on the protobuf invoke data alone, the same constant now allows that much more call data).
 - `Proofs.MaxProofSize` = `crypto.SignatureLength` (was 64 — the "Too large proof" bug).
 - `Block.GenerationVRFSignatureLength` = the ML-DSA signature length (was hardcoded 96, the old BLS sig size).
 - `GenesisTransaction.generateSignature` returns the 32-byte `fastHash` (was `hash ++ hash`, a 64-byte fake that matched the old Ed25519 signature length but is rejected by the id matcher now that `SignatureLength` is 4627).

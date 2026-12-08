@@ -5,6 +5,7 @@ import com.aintcoin.common.utils.EitherExt2.*
 import com.aintcoin.db.WithDomain
 import com.aintcoin.db.WithState.AddrWithBalance
 import com.aintcoin.lang.directives.values.V5
+import com.aintcoin.lang.v1.ContractLimits
 import com.aintcoin.lang.v1.FunctionHeader.User
 import com.aintcoin.lang.v1.compiler.Terms.{ARR, CONST_LONG, FUNCTION_CALL}
 import com.aintcoin.lang.v1.compiler.TestCompiler
@@ -14,6 +15,7 @@ import com.aintcoin.state.diffs.FeeValidation.FeeUnit
 import com.aintcoin.test.{PropSpec, produce}
 import com.aintcoin.transaction.Asset.{IssuedAsset, Waves}
 import com.aintcoin.transaction.Proofs
+import com.aintcoin.transaction.TransactionValidationOps
 import com.aintcoin.transaction.TxHelpers.*
 import com.aintcoin.transaction.TxVersion.{V1, V2}
 import com.aintcoin.transaction.smart.InvokeScriptTransaction
@@ -113,15 +115,20 @@ class InvokeValidationTest extends PropSpec with WithDomain {
     }
   }
 
-  property("invoke tx size limit is 5 Kb") {
+  property("invoke tx size limit counts the ML-DSA key and proof") {
     def array(size: Int): ARR = ARR(Vector.fill(size)(CONST_LONG(1)), 0, false).explicitGet()
 
+    // A signed v1 invoke serializes a 2592-byte key and a 4627-byte proof, so the pre-PQC 5 KiB cap rejected all of
+    // them; the limit is the 5 KiB payload budget plus those two.
     val txV1 = invoke(defaultAddress, Some("f"), Seq(array(557)), version = V1)
+    txV1.bytes().length shouldBe 12303
+    txV1.validatedEither should beRight
+
     def tooBigTxV1 = InvokeScriptTransaction.create(
       1.toByte,
       defaultSigner.publicKey,
       defaultAddress,
-      Some(FUNCTION_CALL(User("f"), List(array(559)))),
+      Some(FUNCTION_CALL(User("f"), List(array(1076)))),
       Seq.empty,
       1,
       Waves,
@@ -130,15 +137,17 @@ class InvokeValidationTest extends PropSpec with WithDomain {
       defaultAddress.chainId
     ).explicitGet()
 
-    txV1.copy(proofs = Proofs.empty).bytes().length shouldBe 5114
-    (the[Exception] thrownBy tooBigTxV1).getMessage shouldBe "GenericError(InvokeScriptTransaction bytes length = 5132 exceeds limit = 5120)"
+    txV1.copy(proofs = Proofs.empty).bytes().length shouldBe 7674
+    (the[Exception] thrownBy tooBigTxV1).getMessage shouldBe
+      s"GenericError(InvokeScriptTransaction bytes length = 12345 exceeds limit = ${ContractLimits.MaxInvokeScriptSizeInBytes})"
 
+    // v2 is measured on the protobuf invoke data alone, so it keeps the 5 KiB payload budget.
     val txV2       = invoke(defaultAddress, Some("f"), Seq(array(564)), version = V2)
     def tooBigTxV2 = InvokeScriptTransaction.create(
       2.toByte,
       defaultSigner.publicKey,
       defaultAddress,
-      Some(FUNCTION_CALL(User("f"), List(array(566)))),
+      Some(FUNCTION_CALL(User("f"), List(array(1367)))),
       Seq.empty,
       1,
       Waves,
@@ -147,6 +156,7 @@ class InvokeValidationTest extends PropSpec with WithDomain {
       defaultAddress.chainId
     ).explicitGet()
     PBTransactions.toPBInvokeScriptData(txV2.dApp, txV2.funcCallOpt, txV2.payments).toByteArray.length shouldBe 5120
-    (the[Exception] thrownBy tooBigTxV2).getMessage shouldBe "GenericError(InvokeScriptTransaction bytes length = 5138 exceeds limit = 5120)"
+    (the[Exception] thrownBy tooBigTxV2).getMessage shouldBe
+      s"GenericError(InvokeScriptTransaction bytes length = 12347 exceeds limit = ${ContractLimits.MaxInvokeScriptSizeInBytes})"
   }
 }
