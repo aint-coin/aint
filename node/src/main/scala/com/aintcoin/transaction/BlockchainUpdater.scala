@@ -30,6 +30,9 @@ trait BlockchainUpdater {
   /** Ids from the tip down to [[syncBoundary]], the anchors a block id request offers. */
   def lastBlockIds: Seq[ByteStr]
   def lastBlockInfo: Observable[LastBlockInfo]
+
+  /** Transactions of the block with this id, with the microblock transactions merged in when it is the liquid tip. */
+  def blockTxsAt(id: BlockId): Seq[Transaction]
   def isLastBlockId(id: ByteStr): Boolean
   def referencedBlockchain(reference: ByteStr): Blockchain
   def shutdown(): Unit

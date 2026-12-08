@@ -46,6 +46,7 @@ class ForwardingBlockchainUpdaterImpl(delegate: CompleteBlockchainUpdater) exten
     effectiveBalanceBanHeights,
     resolveERC20Address,
     lastStateHash,
+    blockTxsAt,
     processBlock,
     processMicroBlock,
     computeNextReward,

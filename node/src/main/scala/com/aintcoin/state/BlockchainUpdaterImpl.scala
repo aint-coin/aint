@@ -910,6 +910,10 @@ class BlockchainUpdaterImpl(
       .getOrElse(rocksdb.lastStateHash(None))
   }
 
+  override def blockTxsAt(id: BlockId): Seq[Transaction] = readLock {
+    ngState.flatMap(_.liquidBlockOf(id)).map(_.block.transactionData).getOrElse(Seq.empty)
+  }
+
   override def committedGenerators(at: GenerationPeriod): IndexedSeq[(Address, BlsPublicKey)] = readLock {
     snapshotBlockchain.committedGenerators(at)
   }

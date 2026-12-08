@@ -47,6 +47,8 @@ class MiningFailuresSuite extends FlatSpec, WithNewDBForEachTest {
       override def balanceSnapshots(address: Address, from: Int, to: Option[ByteStr]): Seq[BalanceSnapshot] =
         Seq(BalanceSnapshot(Height(1), ENOUGH_AMT, 0, 0, 0))
 
+      override def blockTxsAt(id: ByteStr): Seq[Transaction] = Seq.empty
+
       override def bestLastBlockInfo(maxMicroblockTimestampMs: Long): Option[BlockMinerInfo] = Some(
         BlockMinerInfo(
           genesis.header.baseTarget,

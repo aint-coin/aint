@@ -30,7 +30,6 @@ import com.aintcoin.transaction.{
   PaymentTransaction,
   Transaction
 }
-
 import scala.collection.immutable.VectorMap
 
 object BlockDiffer {
@@ -134,19 +133,7 @@ object BlockDiffer {
     val sponsorshipHeight = Sponsorship.sponsoredFeesSwitchHeight(blockchain)
 
     val feeFromPreviousBlockE =
-      if (stateHeight >= sponsorshipHeight) {
-        Right(Portfolio(balance = blockchain.carryFee(None)))
-      } else if (stateHeight > ngHeight) maybePrevBlock.fold(Portfolio.empty.asRight[String]) { pb =>
-        // it's important to combine tx fee fractions (instead of getting a fraction of the combined tx fee)
-        // so that we end up with the same value as when computing per-transaction fee part
-        // during microblock processing below
-        sumPortfolios(pb.transactionData.map { t =>
-          val pf = Portfolio.build(t.assetFee)
-          pf.minus(pf.multiply(CurrentBlockFeePart))
-        })
-      }
-      else
-        Right(Portfolio.empty)
+      feeFromPreviousBlock(blockchain, stateHeight, sponsorshipHeight, ngHeight, maybePrevBlock.fold(Seq.empty[Transaction])(_.transactionData))
 
     val initialFeeFromThisBlockE =
       if (stateHeight < ngHeight) {
@@ -345,13 +332,37 @@ object BlockDiffer {
       case _ => transactionFee
     }
 
+  /** The share of the previous block's fees the miner receives in this block: the tracked carry once sponsorship is
+    * active, the uncredited part of the previous block's fees before that.
+    */
+  private def feeFromPreviousBlock(
+      blockchain: Blockchain,
+      stateHeight: Height,
+      sponsorshipHeight: Height,
+      ngHeight: Height,
+      prevBlockTxs: Seq[Transaction]
+  ): Either[String, Portfolio] =
+    if (stateHeight >= sponsorshipHeight) Right(Portfolio(balance = blockchain.carryFee(None)))
+    else if (stateHeight > ngHeight)
+      // it's important to combine tx fee fractions (instead of getting a fraction of the combined tx fee)
+      // so that we end up with the same value as when computing per-transaction fee part
+      // during microblock processing below
+      sumPortfolios(prevBlockTxs.map { t =>
+        val pf = Portfolio.build(t.assetFee)
+        pf.minus(pf.multiply(CurrentBlockFeePart))
+      })
+    else Right(Portfolio.empty)
+
   def createInitialBlockSnapshot(
       blockchainUpdater: BlockchainUpdater & Blockchain,
       reference: ByteStr,
       miner: Address
   ): Either[ValidationError, StateSnapshot] = {
-    val blockchain           = blockchainUpdater.referencedBlockchain(reference)
-    val feeFromPreviousBlock = Portfolio.waves(blockchain.carryFee(Some(reference)))
+    val blockchain        = blockchainUpdater.referencedBlockchain(reference)
+    val stateHeight       = Height(blockchain.height)
+    val sponsorshipHeight = Sponsorship.sponsoredFeesSwitchHeight(blockchain)
+    val ngHeight          = blockchain.featureActivationHeight(BlockchainFeatures.NG).getOrElse(Height(Int.MaxValue))
+    val prevBlockFeeE     = feeFromPreviousBlock(blockchain, stateHeight, sponsorshipHeight, ngHeight, blockchainUpdater.blockTxsAt(reference))
 
     val daoAddress        = blockchain.settings.functionalitySettings.daoAddressParsed.toOption.flatten
     val xtnBuybackAddress = blockchain.settings.functionalitySettings.xtnBuybackAddressParsed.toOption.flatten
@@ -365,7 +376,8 @@ object BlockDiffer {
     )
 
     for {
-      minerReward <- Portfolio.waves(rewardShares.miner).combine(feeFromPreviousBlock).leftMap(GenericError(_))
+      prevBlockFee <- prevBlockFeeE.leftMap(GenericError(_))
+      minerReward  <- Portfolio.waves(rewardShares.miner).combine(prevBlockFee).leftMap(GenericError(_))
       daoPortfolio = daoAddress.fold(Map.empty[Address, Portfolio])(addr =>
         Map(addr -> Portfolio.waves(rewardShares.daoAddress)).filter(_._2.balance > 0)
       )

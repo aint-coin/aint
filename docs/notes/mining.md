@@ -4,6 +4,10 @@ purpose: Implementation notes for block and microblock mining (Miner.scala, Micr
 
 # Mining
 
+## Key block state hash must rebuild the previous block's fee carry
+
+Before sponsorship is active `BlockDiffer.computeTxFeeInfo` keeps `carry` at zero, so a liquid block's tracked carry is zero and `Blockchain.carryFee` cannot pay the miner's share of the fees it just sealed: the appender rebuilds that share from the transactions of the block being sealed (`feeFromPreviousBlock`). `MinerImpl` built its initial snapshot, and with it the block's `stateHash`, from `carryFee` alone, so a key block that sealed a microblock carrying a fee was short by that share and appending it failed with `InvalidStateHash`. The miner keeps retrying on the newest microblock and every attempt disagrees, so the chain freezes at that height while microblocks keep being accepted; followers stay consistent because they only apply blocks. Both paths now call `BlockDiffer.feeFromPreviousBlock`, and `BlockchainUpdater.blockTxsAt` gives the miner the sealed block's transactions with microblocks merged. Every earlier transaction on the local chain landed in a key block, so the first fee-carrying microblock to be sealed (the invoke at height 1080, fee 500000, 300000 missing) was also the first time the two computations had to agree.
+
 ## Key block forged on a stale parent (fixed: forging runs on the appender)
 
 The miner used to orphan its own newest microblock, even as the only miner with `min-micro-block-age = 0`. `MinerImpl.forgeBlock` ran on `minerScheduler` and took its parent from `bestLastBlockInfo`; the append was a separate task on the appender. A microblock appended in between (packed before the key block was forged, appended before the key block) was then discarded by the key block (`Discarded microblocks: List(...)` in the node log). Its transactions went back to the UTX pool and were mined again, but for about 200ms they were gone from the state. Seen in node-it (`IssueReissueBurnAssetSuite`, run 41668443292): a client saw a transfer in the liquid block, the next key block orphaned it, and a follow-up transaction failed with `negative waves balance`.

@@ -282,6 +282,19 @@ class BlockDifferTest extends FreeSpec with WithDomain {
       }
     }
 
+    "should carry the fees of a microblock into the key block that seals it" in {
+      val sender = TxHelpers.signer(1)
+      withDomain(DomainPresets.TransactionStateSnapshot, AddrWithBalance.enoughBalances(sender)) { d =>
+        d.appendBlock()
+        d.testTime.advance(d.settings.minerSettings.minMicroBlockAge)
+        // Before sponsorship is active the carry is not tracked, so the miner has to rebuild the uncredited part of
+        // these fees from the microblock the key block seals; a mismatch there fails the key block with InvalidStateHash.
+        d.appendMicroBlock(TxHelpers.transfer(sender, amount = 1))
+        d.testTime.advance(d.settings.minerSettings.minMicroBlockAge)
+        d.appendKeyBlock()
+      }
+    }
+
     "should be possible to append key block that references non-last microblock (NODE-1172)" in {
       val sender   = TxHelpers.signer(1)
       val minerAcc = TxHelpers.signer(2)
