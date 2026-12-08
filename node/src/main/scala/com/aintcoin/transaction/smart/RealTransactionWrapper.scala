@@ -20,8 +20,8 @@ import com.aintcoin.transaction.{*}
 object RealTransactionWrapper {
   private def header(tx: Transaction, txIdOpt: Option[ByteStr] = None): Header = {
     val v = tx match {
-      case vt: Versioned          => vt.version
-      case _                      => TxVersion.V1
+      case vt: Versioned => vt.version
+      case _             => TxVersion.V1
     }
     Header(txIdOpt.getOrElse(ByteStr(tx.id().arr)), tx.fee, tx.timestamp, v)
   }

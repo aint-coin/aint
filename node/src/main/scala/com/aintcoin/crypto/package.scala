@@ -10,10 +10,10 @@ import scala.annotation.unused
 
 package object crypto {
   // Constants. MLDsa (FIPS 204 ML-DSA-87) replaces Curve25519 as the account signature scheme.
-  val SignatureLength: Int   = MLDsa.SignatureLength // 4627
-  val KeyLength: Int         = MLDsa.KeyLength       // 2592, public key
-  val SeedLength: Int        = MLDsa.SeedLength      // 32, private key seed
-  val DigestLength: Int      = 32
+  val SignatureLength: Int = MLDsa.SignatureLength // 4627
+  val KeyLength: Int       = MLDsa.KeyLength       // 2592, public key
+  val SeedLength: Int      = MLDsa.SeedLength      // 32, private key seed
+  val DigestLength: Int    = 32
 
   // Digests
   def fastHash(m: Array[Byte]): Array[Byte]   = Blake2b256.hash(m)

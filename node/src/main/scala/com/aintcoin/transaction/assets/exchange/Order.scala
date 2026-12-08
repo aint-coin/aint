@@ -43,7 +43,7 @@ case class Order(
 
   lazy val senderPublicKey: PublicKey = orderAuthentication match {
     case OrderAuthentication.OrderProofs(publicKey, _) => publicKey
-    case _: OrderAuthentication.Eip712Signature       => throw new IllegalArgumentException("Ethereum orders are not supported")
+    case _: OrderAuthentication.Eip712Signature        => throw new IllegalArgumentException("Ethereum orders are not supported")
   }
 
   val eip712Signature: Option[ByteStr] = orderAuthentication match {

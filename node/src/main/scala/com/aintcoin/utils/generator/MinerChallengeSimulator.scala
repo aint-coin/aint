@@ -186,9 +186,9 @@ object MinerChallengeSimulator {
     ): BlockchainObjects = {
       val correctBlockchainDbDir = wavesSettings.dbSettings.directory + "/../challenged"
       FileUtils.copyDirectory(new File(wavesSettings.dbSettings.directory), new File(correctBlockchainDbDir))
-      val dbSettings         = wavesSettings.dbSettings.copy(directory = correctBlockchainDbDir)
+      val dbSettings        = wavesSettings.dbSettings.copy(directory = correctBlockchainDbDir)
       val fixedAintSettings = wavesSettings.copy(dbSettings = dbSettings)
-      val rdb                = RDB.open(dbSettings)
+      val rdb               = RDB.open(dbSettings)
       val rocksDBWriter = RocksDBWriter(
         rdb,
         fixedAintSettings.blockchainSettings,

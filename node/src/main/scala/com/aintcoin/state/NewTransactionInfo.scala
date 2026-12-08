@@ -64,9 +64,9 @@ object NewTransactionInfo {
 
   private def txParticipants(tx: Transaction, blockchain: Blockchain): Set[Address] =
     tx match {
-      case t: BurnTransaction        => Set(t.sender.toAddress)
-      case t: CreateAliasTransaction => Set(t.sender.toAddress)
-      case t: DataTransaction        => Set(t.sender.toAddress)
+      case t: BurnTransaction         => Set(t.sender.toAddress)
+      case t: CreateAliasTransaction  => Set(t.sender.toAddress)
+      case t: DataTransaction         => Set(t.sender.toAddress)
       case t: ExchangeTransaction     => Set(t.sender.toAddress, t.order1.sender.toAddress, t.order2.sender.toAddress)
       case t: InvokeScriptTransaction => Set(t.sender.toAddress)
       case t: IssueTransaction        => Set(t.sender.toAddress)

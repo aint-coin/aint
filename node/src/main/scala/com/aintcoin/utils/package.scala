@@ -62,7 +62,8 @@ package object utils {
 
   def byteArrayFromString[T](v: String, onSuccess: Array[Byte] => T, onFailure: String => T): T = {
     if (v.startsWith("base64:")) Base64.tryDecode(v.substring(7)).fold(e => onFailure(s"Error parsing base64: ${e.getMessage}"), onSuccess)
-    else if (v.length > Base58.defaultDecodeLimit) onFailure(s"base58-encoded string length (${v.length}) exceeds maximum length of ${Base58.defaultDecodeLimit}")
+    else if (v.length > Base58.defaultDecodeLimit)
+      onFailure(s"base58-encoded string length (${v.length}) exceeds maximum length of ${Base58.defaultDecodeLimit}")
     else Base58.tryDecodeWithLimit(v).fold(e => onFailure(s"Error parsing base58: ${e.getMessage}"), onSuccess)
   }
 

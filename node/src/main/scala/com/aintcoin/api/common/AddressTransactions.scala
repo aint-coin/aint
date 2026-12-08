@@ -27,9 +27,9 @@ object AddressTransactions {
     db.multiGet(keys, sizes)
       .zip(nums)
       .flatMap {
-        case (Some((m, tx: Authorized)), txNum) if sender.forall(_ == tx.sender.toAddress)         => Some((m, tx, txNum))
-        case (Some((m, gt: GenesisTransaction)), txNum) if sender.isEmpty                          => Some((m, gt, txNum))
-        case _                                                                                     => None
+        case (Some((m, tx: Authorized)), txNum) if sender.forall(_ == tx.sender.toAddress) => Some((m, tx, txNum))
+        case (Some((m, gt: GenesisTransaction)), txNum) if sender.isEmpty                  => Some((m, gt, txNum))
+        case _                                                                             => None
       }
       .toSeq
 

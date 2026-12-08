@@ -63,8 +63,8 @@ object BlockHeaderSerializer {
       case None => JsObject.empty
       case Some(fv) =>
         val builder = Json.newBuilder
-        if (fv.valid.nonEmpty) builder += "endorserIndexes" -> GeneratorIndex.toInts(fv.valid)
-        if (fv.endorsements.nonEmpty) builder += "endorsements" -> fv.endorsements.map(_.base58)
+        if (fv.valid.nonEmpty) builder += "endorserIndexes"              -> GeneratorIndex.toInts(fv.valid)
+        if (fv.endorsements.nonEmpty) builder += "endorsements"          -> fv.endorsements.map(_.base58)
         if (fv.finalizedHeight > Height(0)) builder += "finalizedHeight" -> fv.finalizedHeight
         if (fv.conflict.nonEmpty) builder += "conflictEndorsements" -> fv.conflict.map { c =>
           Json.obj(

@@ -43,7 +43,7 @@ object Verifier extends ScorexLogging {
   def apply(blockchain: Blockchain, limitedExecution: Boolean = false, enableExecutionLog: Boolean = false)(
       tx: Transaction
   ): TracedResult[ValidationError, Int] = (tx: @unchecked) match {
-    case _: GenesisTransaction  => Right(0)
+    case _: GenesisTransaction => Right(0)
     case pt: ProvenTransaction =>
       (pt, blockchain.accountScript(pt.sender.toAddress)) match {
         case (stx: PaymentTransaction, None) =>

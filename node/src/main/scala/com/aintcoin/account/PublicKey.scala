@@ -35,9 +35,9 @@ object PublicKey {
     Some(apply(arg))
 
   extension (pk: PublicKey) {
-    def arr: Array[Byte]   = pk.arr
-    def byteStr: ByteStr   = pk
-    def toAddress: Address = toAddress(AddressScheme.current.chainId)
+    def arr: Array[Byte]                  = pk.arr
+    def byteStr: ByteStr                  = pk
+    def toAddress: Address                = toAddress(AddressScheme.current.chainId)
     def toAddress(chainId: Byte): Address = Address.fromPublicKey(pk, chainId)
   }
 

@@ -248,7 +248,7 @@ class Application(val actorSystem: ActorSystem, val settings: AintSettings, conf
 
     // Extensions start
     val extensionContext: Context = new Context {
-      override def settings: AintSettings                                                      = app.settings
+      override def settings: AintSettings                                                       = app.settings
       override def blockchain: Blockchain                                                       = app.blockchainUpdater
       override def rollbackTo(blockId: ByteStr): Task[Either[ValidationError, DiscardedBlocks]] = rollbackTask(blockId, returnTxsToUtx = false)
       override def time: Time                                                                   = app.time

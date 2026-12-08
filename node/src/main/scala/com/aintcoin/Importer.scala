@@ -130,7 +130,7 @@ object Importer extends ScorexLogging {
       val extensionContext: Context = {
         new Context {
           override def settings: AintSettings = wavesSettings
-          override def blockchain: Blockchain  = blockchainUpdater
+          override def blockchain: Blockchain = blockchainUpdater
           override def rollbackTo(blockId: ByteStr): Task[Either[ValidationError, DiscardedBlocks]] =
             Task(blockchainUpdater.removeAfter(blockId)).executeOn(appenderScheduler)
           override def time: Time     = extensionTime

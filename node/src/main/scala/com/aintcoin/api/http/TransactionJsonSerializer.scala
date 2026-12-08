@@ -26,18 +26,7 @@ import com.aintcoin.lang.v1.compiler.Terms.{
 }
 import com.aintcoin.lang.v1.serialization.SerdeV1
 import com.wavesplatform.protobuf.transaction.PBAmounts
-import com.aintcoin.state.InvokeScriptResult.{
-  AttachedPayment,
-  Burn,
-  Call,
-  ErrorMessage,
-  Invocation,
-  Issue,
-  Lease,
-  LeaseCancel,
-  Reissue,
-  SponsorFee
-}
+import com.aintcoin.state.InvokeScriptResult.{AttachedPayment, Burn, Call, ErrorMessage, Invocation, Issue, Lease, LeaseCancel, Reissue, SponsorFee}
 import com.aintcoin.state.{Height, TransactionId, Blockchain, DataEntry, InvokeScriptResult, LeaseDetails, TxMeta}
 import com.aintcoin.transaction.Asset.{IssuedAsset, Waves}
 import com.aintcoin.transaction.lease.{LeaseCancelTransaction, LeaseTransaction}
