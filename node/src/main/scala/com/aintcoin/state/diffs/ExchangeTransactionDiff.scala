@@ -65,8 +65,8 @@ object ExchangeTransactionDiff {
       } yield ()
 
     for {
-      _          <- checkOrderPkRecover(tx.order1, blockchain)
-      _          <- checkOrderPkRecover(tx.order2, blockchain)
+      _          <- checkOrderPkRecover(tx.order1)
+      _          <- checkOrderPkRecover(tx.order2)
       _          <- smartFeaturesChecks()
       _          <- enoughVolume(tx, blockchain)
       _          <- checkOrderPriceModes(tx, blockchain)
@@ -267,7 +267,7 @@ object ExchangeTransactionDiff {
   private[diffs] def getOrderFeePortfolio(order: Order, fee: Long): Portfolio =
     Portfolio.build(order.matcherFeeAssetId, fee)
 
-  private def checkOrderPkRecover(order: Order, blockchain: Blockchain): Either[GenericError, Unit] =
+  private def checkOrderPkRecover(order: Order): Either[GenericError, Unit] =
     order.orderAuthentication match {
       case _: Eip712Signature => Left(GenericError("Ethereum orders are not supported"))
       case _                  => Right(())

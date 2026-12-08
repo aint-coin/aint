@@ -90,7 +90,11 @@ class DataTransactionNewLimitsSpec extends FlatSpec with WithDomain {
       withDomain(preset)(d => d.commonApi.calculateWavesFee(TxHelpers.dataWithMultipleEntries(TxHelpers.defaultSigner, data)))
 
     val bigData = (1 to 100).map(i => BinaryDataEntry(i.toString, ByteStr(new Array[Byte](1024 - i.toString.length))))
-    calculateFee(DomainPresets.RideV5)(bigData*) shouldBe 0.101.waves
+
+    // `dataWithMultipleEntries` produces a V1 transaction, so before RideV6 the fee is derived from the whole binary
+    // body, which includes the sender public key (2592 bytes with ML-DSA): 1 + (105512 - 1) / 1024 = 104 fee units.
+    // RideV6 charges the user payload only: 1 + (102400 - 1) / 1024 = 100 fee units.
+    calculateFee(DomainPresets.RideV5)(bigData*) shouldBe 0.104.waves
     calculateFee(DomainPresets.RideV6)(bigData*) shouldBe 0.100.waves
   }
 

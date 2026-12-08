@@ -8,7 +8,6 @@ import com.aintcoin.history.Domain
 import com.aintcoin.settings.AintSettings
 import com.aintcoin.test.DomainPresets
 import com.aintcoin.test.DomainPresets.AintSettingsOps
-import com.aintcoin.transaction.Asset.Waves
 import com.aintcoin.transaction.{TxHelpers, TxVersion}
 
 /** A chain for export/import tests: legacy blocks first, then protobuf blocks holding legacy-bytes, protobuf and Ethereum transactions, plus

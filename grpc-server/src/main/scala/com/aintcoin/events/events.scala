@@ -10,7 +10,6 @@ import com.aintcoin.common.utils.EitherExt2.*
 import com.aintcoin.events.StateUpdate.LeaseUpdate.LeaseStatus
 import com.aintcoin.events.StateUpdate.{AssetStateUpdate, BalanceUpdate, DataEntryUpdate, LeaseUpdate, LeasingBalanceUpdate, ScriptUpdate}
 import com.wavesplatform.events.protobuf.TransactionMetadata
-import com.wavesplatform.events.protobuf.TransactionMetadata.EthereumMetadata
 import com.aintcoin.lang.v1.compiler.Terms
 import com.wavesplatform.protobuf.*
 import com.wavesplatform.protobuf.transaction.InvokeScriptResult.Call.Argument

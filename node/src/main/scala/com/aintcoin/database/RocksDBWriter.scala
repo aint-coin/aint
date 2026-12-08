@@ -20,7 +20,6 @@ import com.wavesplatform.database.protobuf.{BlockMetaExt, StaticAssetInfo, Trans
 import com.aintcoin.features.BlockchainFeatures
 import com.aintcoin.lang.ValidationError
 import com.wavesplatform.protobuf.block.PBBlocks
-import com.wavesplatform.protobuf.snapshot.TransactionStatus as PBStatus
 import com.wavesplatform.protobuf.{PBSnapshots, toByteStr, toByteString, toPublicKey}
 import com.aintcoin.settings.{BlockchainSettings, DBSettings}
 import com.aintcoin.state.*

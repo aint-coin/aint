@@ -1,7 +1,5 @@
 package com.aintcoin.database
 
-import com.wavesplatform.database.protobuf.EthereumTransactionMeta
-
 import com.google.common.primitives.Shorts
 
 enum KeyTag {

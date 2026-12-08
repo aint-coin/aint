@@ -7,7 +7,6 @@ import com.wavesplatform.protobuf.*
 import com.wavesplatform.protobuf.transaction.*
 import com.wavesplatform.protobuf.utils.PBImplicitConversions.PBRecipientImplicitConversionOps
 import com.aintcoin.state.{Blockchain, TxMeta, InvokeScriptResult as VISR}
-import com.aintcoin.transaction.TxValidationError.GenericError
 import com.aintcoin.transaction.{Authorized}
 import io.grpc.stub.StreamObserver
 import io.grpc.{Status, StatusRuntimeException}
@@ -136,10 +135,10 @@ class TransactionsApiGrpcImpl(blockchain: Blockchain, commonApi: CommonTransacti
 
   override def broadcast(tx: PBSignedTransaction): Future[PBSignedTransaction] =
     (for {
-      vtxEither <- Future(tx.toVanilla) // Intercept runtime errors
+      vtxEither <- Future(tx.toVanilla)    // Intercept runtime errors
       vtx       <- vtxEither.toFuture
-      result <- commonApi.broadcastTransaction(vtx)
-      _      <- result.resultE.toFuture // Check for success
+      result    <- commonApi.broadcastTransaction(vtx)
+      _         <- result.resultE.toFuture // Check for success
     } yield tx).wrapErrors
 }
 

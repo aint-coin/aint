@@ -35,7 +35,7 @@ import com.aintcoin.transaction.smart.InvokeScriptTransaction.Payment
 import com.aintcoin.transaction.smart.script.trace.CoevalR.traced
 import com.aintcoin.transaction.smart.script.trace.InvokeScriptTrace
 import com.aintcoin.transaction.transfer.TransferTransaction
-import com.aintcoin.transaction.{Asset, DiffToLogConverter, TransactionBase, TransactionType}
+import com.aintcoin.transaction.{Asset, DiffToLogConverter, TransactionBase}
 import monix.eval.Coeval
 
 import scala.util.Try

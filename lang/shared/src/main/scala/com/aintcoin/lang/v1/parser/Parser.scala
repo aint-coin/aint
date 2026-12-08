@@ -48,7 +48,7 @@ class Parser(stdLibVersion: StdLibVersion)(implicit offset: LibrariesOffset) {
   def unusedText[A: P] = comment ~ directive ~ comment
 
   def escapedUnicodeSymbolP[A: P]: P[(Int, String, Int)] = P(Index ~~ (NoCut(unicodeSymbolP) | specialSymbols).! ~~ Index)
-  def escapedUnicodeOrEndOfString[A: P]: P[Any] = escapedUnicodeSymbolP[A] | notEndOfString
+  def escapedUnicodeOrEndOfString[A: P]: P[Any]          = escapedUnicodeSymbolP[A] | notEndOfString
   def stringP[A: P]: P[EXPR] =
     P(Index ~~ "\"" ~/ Pass ~~ (escapedUnicodeOrEndOfString).!.repX ~~ "\"" ~~ Index)
       .map { case (start, xs, end) =>
@@ -534,13 +534,17 @@ class Parser(stdLibVersion: StdLibVersion)(implicit offset: LibrariesOffset) {
       case Left(kinds) :: restOps =>
         def operand(implicit c: fastparse.P[Any]) = binaryOp(atom(using _), restOps)
         val kindc = kinds
-          .map(o => { implicit (c: fastparse.P[Any]) =>
-            o.parser
-          })
+          .map { o => (c: fastparse.P[Any]) =>
+            {
+              implicit val ctx: fastparse.P[Any] = c
+              o.parser
+            }
+          }
           .reduce((plc, prc) => {
             def pl(implicit c: fastparse.P[Any]) = plc(c)
             def pr(implicit c: fastparse.P[Any]) = prc(c);
-            { implicit (c: fastparse.P[Any]) =>
+            (c: fastparse.P[Any]) => {
+              implicit val ctx: fastparse.P[Any] = c
               P(pl | pr)
             }
           })
@@ -555,13 +559,17 @@ class Parser(stdLibVersion: StdLibVersion)(implicit offset: LibrariesOffset) {
       case Right(kinds) :: restOps =>
         def operand(implicit c: fastparse.P[Any]) = binaryOp(atom(using _), restOps)
         val kindc = kinds
-          .map(o => { implicit (c: fastparse.P[Any]) =>
-            o.parser
-          })
+          .map { o => (c: fastparse.P[Any]) =>
+            {
+              implicit val ctx: fastparse.P[Any] = c
+              o.parser
+            }
+          }
           .reduce((plc, prc) => {
             def pl(implicit c: fastparse.P[Any]) = plc(c)
             def pr(implicit c: fastparse.P[Any]) = prc(c);
-            { implicit (c: fastparse.P[Any]) =>
+            (c: fastparse.P[Any]) => {
+              implicit val ctx: fastparse.P[Any] = c
               P(pl | pr)
             }
           })
@@ -579,7 +587,8 @@ class Parser(stdLibVersion: StdLibVersion)(implicit offset: LibrariesOffset) {
   def unaryOp(atom: fastparse.P[Any] => P[EXPR], ops: List[UnaryOperation])(implicit c: fastparse.P[Any]): P[EXPR] =
     ops.foldRight(atom) { case (op, accc) =>
       def acc(implicit c: fastparse.P[Any]) = accc(c);
-      { implicit (c: fastparse.P[Any]) =>
+      (c: fastparse.P[Any]) => {
+        implicit val ctx: fastparse.P[Any] = c
         (Index ~~ op.parser.map(_ => ()) ~ P(unaryOp(atom, ops)) ~~ Index).map { case (start, expr, end) =>
           op.expr(start, end, expr)
         } | acc
@@ -661,15 +670,14 @@ class Parser(stdLibVersion: StdLibVersion)(implicit offset: LibrariesOffset) {
   ): Either[(String, Int, Int), (T, Iterable[Int])] =
     parse(source.toString())
       .map((_, Nil))
-      .leftFlatMap {
-        case failure: Parsed.Failure =>
-          val lastRemovedCharPos = clearChar(source, failure.index - 1)
-          val baseErrorIndexes   = Set(failure.index, lastRemovedCharPos)
-          if (lastRemovedCharPos > 0)
-            parseWithError(source, parse, defaultResult)
-              .map { case (parsed, errorIndexes) => (parsed, baseErrorIndexes ++ errorIndexes) }
-          else
-            Right((defaultResult, baseErrorIndexes))
+      .leftFlatMap { case failure: Parsed.Failure =>
+        val lastRemovedCharPos = clearChar(source, failure.index - 1)
+        val baseErrorIndexes   = Set(failure.index, lastRemovedCharPos)
+        if (lastRemovedCharPos > 0)
+          parseWithError(source, parse, defaultResult)
+            .map { case (parsed, errorIndexes) => (parsed, baseErrorIndexes ++ errorIndexes) }
+        else
+          Right((defaultResult, baseErrorIndexes))
       }
 
   @tailrec

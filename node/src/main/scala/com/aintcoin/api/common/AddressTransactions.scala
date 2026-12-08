@@ -1,7 +1,5 @@
 package com.aintcoin.api.common
 
-import com.wavesplatform.database.protobuf.EthereumTransactionMeta
-
 import com.google.common.collect.AbstractIterator
 import com.aintcoin.account.Address
 import com.aintcoin.api.common.AddressTransactions.TxByAddressIterator.BatchSize

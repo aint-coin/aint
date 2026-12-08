@@ -1,12 +1,11 @@
 package com.aintcoin.network
 import java.util.concurrent.CountDownLatch
 
-import com.aintcoin.account.PublicKey
 import com.aintcoin.common.utils.EitherExt2.*
 import com.aintcoin.lang.ValidationError
 import com.aintcoin.test.FreeSpec
 import com.aintcoin.transaction.smart.script.trace.TracedResult
-import com.aintcoin.transaction.{GenesisTransaction, Transaction}
+import com.aintcoin.transaction.{GenesisTransaction, Transaction, TxHelpers}
 import com.aintcoin.utils.Schedulers
 import io.netty.channel.embedded.EmbeddedChannel
 import io.netty.util.HashedWheelTimer
@@ -39,7 +38,7 @@ class TimedTransactionPublisherSpec extends FreeSpec with BeforeAndAfterAll {
     "accepts only those transactions from network which can be validated quickly" in withUPS(_ => countTransactions()) { ups =>
       1 to 10 foreach { i =>
         ups.validateAndBroadcast(
-          GenesisTransaction.create(PublicKey(new Array[Byte](32)).toAddress, i * 10L, 0L).explicitGet(),
+          GenesisTransaction.create(TxHelpers.signer(i).toAddress, i * 10L, 0L).explicitGet(),
           Some(new EmbeddedChannel)
         )
       }

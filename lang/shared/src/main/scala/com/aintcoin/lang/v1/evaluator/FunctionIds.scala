@@ -125,10 +125,10 @@ object FunctionIds {
 
   val CALCULATE_DELAY: Short = 901
 
-  val SIGVERIFY_LIM: Short            = 2500 // Reserved n id for generated limited functions
-  val KECCAK256_LIM: Short            = 2700 // Reserved n id for generated limited functions
-  val BLAKE256_LIM: Short             = 2800 // Reserved n id for generated limited functions
-  val SHA256_LIM: Short               = 2900 // Reserved n id for generated limited functions
+  val SIGVERIFY_LIM: Short = 2500 // Reserved n id for generated limited functions
+  val KECCAK256_LIM: Short = 2700 // Reserved n id for generated limited functions
+  val BLAKE256_LIM: Short  = 2800 // Reserved n id for generated limited functions
+  val SHA256_LIM: Short    = 2900 // Reserved n id for generated limited functions
 
   // Waves
   val GETTRANSACTIONBYID: Short      = 1000
@@ -137,7 +137,7 @@ object FunctionIds {
   val GETASSETINFOBYID: Short        = 1004
   val BLOCKINFOBYHEIGHT: Short       = 1005
   val TRANSFERTRANSACTIONBYID: Short = 1006
-  val ACCOUNTAINTBALANCE: Short     = 1007
+  val ACCOUNTAINTBALANCE: Short      = 1007
   val ACCOUNTASSETONLYBALANCE: Short = 1008
   val ACCOUNTSCRIPTHASH: Short       = 1009
 

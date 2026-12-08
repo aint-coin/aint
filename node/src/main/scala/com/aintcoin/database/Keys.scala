@@ -1,7 +1,5 @@
 package com.aintcoin.database
 
-import com.wavesplatform.database.protobuf.EthereumTransactionMeta
-
 import com.google.common.primitives.{Ints, Longs}
 import com.aintcoin.account.{Address, Alias}
 import com.aintcoin.common.state.ByteStr

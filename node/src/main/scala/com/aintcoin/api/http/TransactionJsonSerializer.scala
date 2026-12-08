@@ -8,8 +8,6 @@ import com.aintcoin.api.http.StreamSerializerUtils.*
 import com.aintcoin.api.http.TransactionJsonSerializer.*
 import com.aintcoin.api.http.TransactionsApiRoute.{ApplicationStatus, LeaseStatus, TxMetaEnriched}
 import com.aintcoin.common.state.ByteStr
-import com.wavesplatform.database.protobuf.EthereumTransactionMeta
-import com.wavesplatform.database.protobuf.EthereumTransactionMeta.Payload
 import com.aintcoin.features.BlockchainFeatures
 import com.aintcoin.lang.v1.compiler.Terms
 import com.aintcoin.lang.v1.compiler.Terms.{
@@ -24,18 +22,14 @@ import com.aintcoin.lang.v1.compiler.Terms.{
   FAIL,
   FUNCTION_CALL
 }
-import com.aintcoin.lang.v1.serialization.SerdeV1
-import com.wavesplatform.protobuf.transaction.PBAmounts
 import com.aintcoin.state.InvokeScriptResult.{AttachedPayment, Burn, Call, ErrorMessage, Invocation, Issue, Lease, LeaseCancel, Reissue, SponsorFee}
 import com.aintcoin.state.{Height, TransactionId, Blockchain, DataEntry, InvokeScriptResult, LeaseDetails, TxMeta}
 import com.aintcoin.transaction.Asset.{IssuedAsset, Waves}
 import com.aintcoin.transaction.lease.{LeaseCancelTransaction, LeaseTransaction}
-import com.aintcoin.transaction.serialization.impl.InvokeScriptTxSerializer
 import com.aintcoin.transaction.smart.InvokeScriptTransaction
 import com.aintcoin.transaction.smart.InvokeScriptTransaction.Payment
 import com.aintcoin.transaction.transfer.MassTransferTransaction
 import com.aintcoin.transaction.{Asset, PBSince, Transaction}
-import com.aintcoin.utils.EthEncoding
 import play.api.libs.json.*
 import play.api.libs.json.JsonConfiguration.Aux
 

@@ -5,9 +5,7 @@ import cats.kernel.Monoid
 import cats.syntax.either.*
 import com.google.common.io.BaseEncoding
 import com.aintcoin.common.state.ByteStr
-import com.aintcoin.common.utils.Base64
 import com.aintcoin.common.utils.EitherExt2.*
-import com.aintcoin.crypto.Keccak256
 import com.aintcoin.lang.Common.*
 import com.aintcoin.lang.Testing.*
 import com.aintcoin.lang.directives.DirectiveSet
@@ -29,10 +27,9 @@ import com.aintcoin.lang.v1.traits.domain.{Issue, Lease}
 import com.aintcoin.lang.v1.{CTX, ContractLimits}
 import com.aintcoin.test.*
 import org.scalatest.Inside
-import org.web3j.crypto.Keys
 
 import java.nio.charset.StandardCharsets
-import scala.util.{Random, Using}
+import scala.util.Random
 
 class IntegrationTest extends PropSpec with Inside {
   private def eval[T <: EVALUATED](
