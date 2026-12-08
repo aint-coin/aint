@@ -142,7 +142,9 @@ object RxExtensionLoader extends ScorexLogging {
               syncNext(state.withIdleLoader)
             case None =>
               if (unknown.isEmpty) {
-                log.trace(s"${id(ch)} Received empty extension signatures list, sync with node complete")
+                log.debug(
+                  s"${id(ch)} Peer score ${c.score} has no new block ids after ${known.headOption.fold("none")(_.trim)}, treating sync with it as complete"
+                )
                 state.withIdleLoader
               } else {
                 log.trace(s"${id(ch)} Requesting ${unknown.size} blocks")

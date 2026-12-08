@@ -165,7 +165,6 @@ object BlockIdSeqSpec {
 }
 
 object GetSignaturesSpec extends SignaturesSeqSpec[GetSignatures] {
-  def isSupported(signatures: Seq[ByteStr]): Boolean             = signatures.forall(_.arr.length == SignatureLength)
   override def wrap(signatures: Seq[Array[Byte]]): GetSignatures = GetSignatures(signatures.map(ByteStr(_)))
   override def unwrap(v: GetSignatures): Seq[Array[MessageCode]] = v.signatures.map(_.arr)
   override val messageCode: MessageCode                          = 20: Byte

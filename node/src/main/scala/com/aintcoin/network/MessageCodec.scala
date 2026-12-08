@@ -1,5 +1,6 @@
 package com.aintcoin.network
 
+import com.aintcoin.common.state.ByteStr
 import com.aintcoin.crypto
 import com.aintcoin.utils.ScorexLogging
 import io.netty.channel.ChannelHandler.Sharable
@@ -33,21 +34,8 @@ class MessageCodec(peerDatabase: PeerDatabase) extends MessageToMessageCodec[Raw
       case s: MicroBlockSnapshotResponse => RawBytes.from(MicroBlockSnapshotResponseSpec, s)
       case e: EndorseBlock               => RawBytes.from(EndorseBlockSpec, e)
 
-      // Version switch
-      case gs: GetSignatures if isNewMsgsSupported(ctx) =>
-        RawBytes.from(GetBlockIdsSpec, gs)
-      case gs: GetSignatures if GetSignaturesSpec.isSupported(gs.signatures) =>
-        RawBytes.from(GetSignaturesSpec, gs)
-
-      case s: Signatures =>
-        if (isNewMsgsSupported(ctx)) {
-          RawBytes.from(BlockIdsSpec, s)
-        } else {
-          val supported = s.signatures
-            .dropWhile(_.arr.length != crypto.SignatureLength)
-            .takeWhile(_.arr.length == crypto.SignatureLength)
-          RawBytes.from(SignaturesSpec, s.copy(signatures = supported))
-        }
+      case gs: GetSignatures => encodeGetSignatures(gs.signatures)
+      case s: Signatures     => encodeSignatures(s.signatures)
 
       case _ =>
         throw new IllegalArgumentException(s"Can't send message $msg to $ctx (unsupported)")
@@ -55,6 +43,23 @@ class MessageCodec(peerDatabase: PeerDatabase) extends MessageToMessageCodec[Raw
 
     out.add(encodedMsg)
   }
+
+  // A block id is a block signature up to ProtoBlockVersion (the genesis id, crypto.SignatureLength bytes) and a header hash
+  // after it (32 bytes). The fixed-width messages carry only the former and the length-prefixed ones only the latter, because
+  // they store an id length in one signed byte, so the ids decide which message can express the list.
+  private def encodeGetSignatures(ids: Seq[ByteStr]): RawBytes =
+    if (isFixedWidth(ids)) RawBytes.from(GetSignaturesSpec, GetSignatures(ids))
+    else RawBytes.from(GetBlockIdsSpec, GetSignatures(lengthPrefixed(ids)))
+
+  private def encodeSignatures(ids: Seq[ByteStr]): RawBytes =
+    if (isFixedWidth(ids)) RawBytes.from(SignaturesSpec, Signatures(ids))
+    else RawBytes.from(BlockIdsSpec, Signatures(lengthPrefixed(ids)))
+
+  private def isFixedWidth(ids: Seq[ByteStr]): Boolean = ids.forall(_.arr.length == crypto.SignatureLength)
+
+  // Dropping an id the length-prefixed list cannot carry is safe: those are the signatures of pre-proto blocks, which the
+  // receiver already has, and it asks for the ids it does not know.
+  private def lengthPrefixed(ids: Seq[ByteStr]): Seq[ByteStr] = ids.filter(_.arr.length.isValidByte)
 
   override def decode(ctx: ChannelHandlerContext, msg: RawBytes, out: util.List[AnyRef]): Unit = {
     specsByCodes(msg.code).deserializeData(msg.data) match {
@@ -65,10 +70,5 @@ class MessageCodec(peerDatabase: PeerDatabase) extends MessageToMessageCodec[Raw
 
   protected def block(ctx: ChannelHandlerContext, e: Throwable): Unit = {
     peerDatabase.blacklistAndClose(ctx.channel(), s"Invalid message. ${e.getMessage}")
-  }
-
-  private def isNewMsgsSupported(ctx: ChannelHandlerContext): Boolean = {
-    val (v1, v2, _) = ctx.channel().attr(HandshakeHandler.NodeVersionAttributeKey).get()
-    v1 > 1 || (v1 == 1 && v2 >= 2) // >= 1.2.0
   }
 }
