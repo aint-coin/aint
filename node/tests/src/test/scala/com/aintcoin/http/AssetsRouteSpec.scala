@@ -2,7 +2,6 @@ package com.aintcoin.http
 
 import com.google.protobuf.ByteString
 import com.aintcoin.TestWallet
-import com.aintcoin.account.KeyPair
 import com.aintcoin.api.http.ApiError.{AssetIdNotSpecified, AssetsDoesNotExist, InvalidIds, TooBigArrayAllocation}
 import com.aintcoin.api.http.RouteTimeout
 import com.aintcoin.api.http.assets.AssetsApiRoute
@@ -67,27 +66,6 @@ class AssetsRouteSpec
         )
       )
     }
-
-  private def setScriptTransaction(sender: KeyPair) =
-    TxHelpers
-      .setScript(
-        sender,
-        TestCompiler(V6).compileContract("""
-                                           |{-# STDLIB_VERSION 6 #-}
-                                           |{-# CONTENT_TYPE DAPP #-}
-                                           |{-# SCRIPT_TYPE ACCOUNT #-}
-                                           |
-                                           |@Callable(inv)
-                                           |func issue(name: String, description: String, amount: Int, decimals: Int, isReissuable: Boolean) = {
-                                           |  let t = Issue(name, description, amount, decimals, isReissuable)
-                                           |  [
-                                           |    t,
-                                           |    BinaryEntry("assetId", calculateAssetId(t))
-                                           |  ]
-                                           |}
-                                           |""".stripMargin),
-        0.01.waves
-      )
 
   private def issueTransaction(name: Option[String] = None, script: Option[Script] = None, quantity: Option[Long] = None): IssueTransaction =
     TxHelpers.issue(

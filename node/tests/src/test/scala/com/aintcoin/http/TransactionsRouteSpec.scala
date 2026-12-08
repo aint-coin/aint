@@ -11,7 +11,7 @@ import com.aintcoin.common.utils.EitherExt2.*
 import com.aintcoin.crypto.bls.BlsKeyPair
 import com.aintcoin.db.WithState.AddrWithBalance
 import com.aintcoin.history.defaultSigner
-import com.aintcoin.lang.directives.values.{V5, V7, V8}
+import com.aintcoin.lang.directives.values.*
 import com.aintcoin.lang.v1.FunctionHeader
 import com.aintcoin.lang.v1.compiler.Terms.{ARR, CONST_BOOLEAN, CONST_BYTESTR, CONST_LONG, CONST_STRING, FUNCTION_CALL}
 import com.aintcoin.lang.v1.compiler.TestCompiler
@@ -20,7 +20,7 @@ import com.aintcoin.settings.AintSettings
 import com.aintcoin.state.{BinaryDataEntry, EmptyDataEntry, Height, InvokeScriptResult, StringDataEntry}
 import com.aintcoin.test.*
 import com.aintcoin.transaction.Asset.Waves
-import com.aintcoin.transaction.TxHelpers.{defaultAddress, setScript, transfer}
+import com.aintcoin.transaction.TxHelpers.defaultAddress
 import com.aintcoin.transaction.TxValidationError.ScriptExecutionError
 import com.aintcoin.transaction.assets.exchange.{Order, OrderType}
 import com.aintcoin.transaction.serialization.impl.InvokeScriptTxSerializer

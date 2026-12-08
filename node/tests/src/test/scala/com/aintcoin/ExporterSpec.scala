@@ -2,13 +2,12 @@ package com.aintcoin
 
 import com.google.common.primitives.Ints
 import com.aintcoin.block.Block
-import com.aintcoin.database.{DBExt, KeyTag, Keys, loadBlock, writeTransaction}
+import com.aintcoin.database.{DBExt, KeyTag, loadBlock}
 import com.aintcoin.db.WithDomain
 import com.aintcoin.history.Domain
 import com.wavesplatform.protobuf.block.PBBlocks
-import com.aintcoin.state.{Height, TxMeta, TxNum}
+import com.aintcoin.state.Height
 import com.aintcoin.test.*
-import com.aintcoin.transaction.TxHelpers
 
 import java.io.ByteArrayOutputStream
 

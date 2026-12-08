@@ -161,10 +161,10 @@ class SyncDAppComplexityCountTest extends PropSpec with WithDomain {
       withThroughTransfer: Boolean = false,
       withVerifier: Boolean = false,
       exceeding: Boolean = false,
-      raiseError: Boolean = false,
+      raiseError: Boolean,
       reject: Boolean = false,
       sequentialCalls: Boolean = false,
-      invokeExpression: Boolean = false
+      invokeExpression: Boolean
   ): Unit = {
     val (preparingTxs, invokeTx, asset, lastCallingDApp) =
       scenario(dAppCount, withPayment, withThroughPayment, withThroughTransfer, withVerifier, raiseError, sequentialCalls, invokeExpression)

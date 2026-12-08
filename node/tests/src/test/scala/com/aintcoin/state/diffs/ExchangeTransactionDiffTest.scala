@@ -7,7 +7,7 @@ import com.aintcoin.common.utils.EitherExt2.*
 import com.aintcoin.db.WithDomain
 import com.aintcoin.db.WithState.AddrWithBalance
 import com.aintcoin.features.{BlockchainFeature, BlockchainFeatures}
-import com.aintcoin.history.{Domain, defaultSigner}
+import com.aintcoin.history.Domain
 import com.aintcoin.lagonaki.mocks.TestBlock
 import com.aintcoin.lang.script.v1.ExprScript
 import com.aintcoin.lang.v1.FunctionHeader.Native
@@ -26,7 +26,7 @@ import com.aintcoin.test.DomainPresets.*
 import com.aintcoin.transaction.*
 import com.aintcoin.transaction.Asset.{IssuedAsset, Waves}
 import com.aintcoin.transaction.TxHelpers.defaultAddress
-import com.aintcoin.transaction.TxValidationError.{AccountBalanceError, GenericError}
+import com.aintcoin.transaction.TxValidationError.AccountBalanceError
 import com.aintcoin.transaction.assets.IssueTransaction
 import com.aintcoin.transaction.assets.exchange.*
 import com.aintcoin.transaction.assets.exchange.OrderPriceMode.{AssetDecimals, FixedDecimals, Default as DefaultPriceMode}
@@ -35,7 +35,6 @@ import com.aintcoin.transaction.transfer.{MassTransferTransaction, TransferTrans
 import com.aintcoin.{TestValues, TestWallet, crypto}
 import org.scalatest.{EitherValues, Inside}
 
-import scala.concurrent.duration.*
 import scala.util.{Random, Try}
 
 class ExchangeTransactionDiffTest extends PropSpec with Inside with WithDomain with EitherValues with TestWallet {

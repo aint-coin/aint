@@ -22,16 +22,12 @@ import com.aintcoin.transaction.{
   AssetIdLength,
   Proofs,
   Transaction,
-  TxExchangeAmount,
   TxHelpers,
-  TxMatcherFee,
-  TxOrderPrice,
   TxPositiveAmount,
   TxVersion
 }
 import com.aintcoin.utils.{EmptyBlockchain, SharedSchedulerMixin}
 import io.netty.channel.Channel
-import org.web3j.crypto.Bip32ECKeyPair
 import play.api.libs.json.{JsObject, JsValue, Json}
 
 import scala.concurrent.Future
@@ -45,8 +41,6 @@ class TransactionBroadcastSpec2
     with SharedSchedulerMixin {
 
   override def settings: AintSettings = TransactionStateSnapshot
-
-  private val assetIssuer = TxHelpers.defaultSigner
 
   override def genesisBalances: Seq[AddrWithBalance] = Seq(
     AddrWithBalance(TxHelpers.defaultAddress, 1000.waves),

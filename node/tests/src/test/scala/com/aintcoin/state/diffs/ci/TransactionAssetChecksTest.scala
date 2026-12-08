@@ -11,8 +11,6 @@ import com.aintcoin.transaction.Asset.IssuedAsset
 import com.aintcoin.transaction.TxHelpers.*
 import com.aintcoin.transaction.smart.InvokeScriptTransaction.Payment
 
-import scala.util.Try
-
 class TransactionAssetChecksTest extends PropSpec with WithDomain {
   private val dApp = TestCompiler(V8).compileContract(
     """

@@ -772,8 +772,17 @@ class BlockchainUpdatesSpec extends FreeSpec with WithBUDomain with ScalaFutures
         },
         (1 to 5) ++ Seq(5, 6)
       )
-      subscribeAndCheckResult(0, d => { (1 to 249).foreach(_ => d.appendMicroBlock(TxHelpers.transfer(amount = 1))) }, (1 to 4) ++ Seq.fill(250)(5))
-      subscribeAndCheckResult(0, d => { (1 to 250).foreach(_ => d.appendMicroBlock(TxHelpers.transfer(amount = 1))) }, 1 to 4, isStreamClosed = true)
+      // A transfer is 7276 bytes with ML-DSA, so 144 of them fill the 1 MiB liquid block (leaving 832 bytes)
+      // and the 145th is rejected without emitting an update.
+      subscribeAndCheckResult(0, d => { (1 to 144).foreach(_ => d.appendMicroBlock(TxHelpers.transfer(amount = 1))) }, (1 to 4) ++ Seq.fill(145)(5))
+      subscribeAndCheckResult(
+        0,
+        d => {
+          (1 to 144).foreach(_ => d.appendMicroBlock(TxHelpers.transfer(amount = 1)))
+          d.appendMicroBlockE(TxHelpers.transfer(amount = 1)).isLeft shouldBe true
+        },
+        (1 to 4) ++ Seq.fill(145)(5)
+      )
     }
 
     "should return address for invoke transfer recipient" in {
@@ -868,7 +877,7 @@ class BlockchainUpdatesSpec extends FreeSpec with WithBUDomain with ScalaFutures
           )
         ) ++
           daoAddress.map { addr =>
-            protobuf.StateUpdate.BalanceUpdate(
+            PBStateUpdate.BalanceUpdate(
               addr.toByteString,
               Some(
                 Amount(amount = blockRewards.daoAddress)
@@ -876,7 +885,7 @@ class BlockchainUpdatesSpec extends FreeSpec with WithBUDomain with ScalaFutures
             )
           } ++
           xtnBuybackAddress.map { addr =>
-            protobuf.StateUpdate.BalanceUpdate(
+            PBStateUpdate.BalanceUpdate(
               addr.toByteString,
               Some(
                 Amount(amount = blockRewards.xtnBuybackAddress)
@@ -1243,6 +1252,6 @@ class BlockchainUpdatesSpec extends FreeSpec with WithBUDomain with ScalaFutures
       .append
       .flatMap(_.body.block.map(_.rewardShares)) shouldBe Some(expected)
 
-  private def checkBlockUpdateRewards(bu: protobuf.BlockchainUpdated, expected: Seq[RewardShare]): Assertion =
+  private def checkBlockUpdateRewards(bu: PBBlockchainUpdated, expected: Seq[RewardShare]): Assertion =
     bu.getAppend.body.block.map(_.rewardShares) shouldBe Some(expected)
 }

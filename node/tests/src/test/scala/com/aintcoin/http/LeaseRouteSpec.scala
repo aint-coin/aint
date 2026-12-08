@@ -17,7 +17,6 @@ import com.aintcoin.settings.AintSettings
 import com.aintcoin.state.TxMeta.Status
 import com.aintcoin.state.{BinaryDataEntry, Blockchain, LeaseDetails, LeaseStaticInfo, Height, TransactionId}
 import com.aintcoin.test.*
-import com.aintcoin.transaction.TxHelpers.signer
 import com.aintcoin.transaction.lease.LeaseTransaction
 import com.aintcoin.transaction.{Authorized, Transaction, TxHelpers, TxPositiveAmount, TxVersion}
 import com.aintcoin.utils.SharedSchedulerMixin

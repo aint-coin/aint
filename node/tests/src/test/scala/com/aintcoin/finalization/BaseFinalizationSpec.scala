@@ -3,7 +3,7 @@ package com.aintcoin.finalization
 import com.aintcoin.account.KeyPair
 import com.aintcoin.block.Block.BlockId
 import com.aintcoin.block.{BlockEndorsement, FinalizationVoting}
-import com.aintcoin.crypto.bls.{BlsKeyPair, BlsSignature}
+import com.aintcoin.crypto.bls.BlsKeyPair
 import com.aintcoin.db.WithDomain
 import com.aintcoin.history.Domain
 import com.aintcoin.state.{BalanceSnapshot, ConflictGenerators, GeneratorIndex, GenesisBlockHeight, Height}

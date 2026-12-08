@@ -30,12 +30,10 @@ import com.aintcoin.transaction.lease.{LeaseCancelTransaction, LeaseTransaction}
 import com.aintcoin.transaction.smart.SetScriptTransaction
 import com.aintcoin.transaction.transfer.MassTransferTransaction.ParsedTransfer
 import com.aintcoin.transaction.transfer.{MassTransferTransaction, TransferTransaction}
-import com.aintcoin.transaction.utils.EthConverters.EthereumKeyPairExt
-import com.aintcoin.transaction.{Asset, CreateAliasTransaction, DataTransaction, EthereumTransaction, Transaction, TxHelpers}
+import com.aintcoin.transaction.{Asset, CreateAliasTransaction, DataTransaction, Transaction, TxHelpers}
 import org.scalactic.source.Position
 import org.scalatest.Assertions
 import org.scalatest.concurrent.ScalaFutures
-import org.web3j.crypto.Bip32ECKeyPair
 
 class BlockchainUpdatesTestBase extends FreeSpec with WithBUDomain with ScalaFutures {
   import BlockchainUpdatesTestBase.*
@@ -47,11 +45,6 @@ class BlockchainUpdatesTestBase extends FreeSpec with WithBUDomain with ScalaFut
   val invokeFee: Long                                  = 1.005.waves
   val firstTxParticipant: SeedKeyPair                  = TxHelpers.signer(2)
   val firstTxParticipantAddress: Address               = firstTxParticipant.toAddress
-  val ethKeyPairExt: EthereumKeyPairExt                = EthereumKeyPairExt(firstTxParticipant)
-  val firstTxParticipantEthereum: Bip32ECKeyPair       = ethKeyPairExt.toEthKeyPair
-  val firstTxParticipantEthereumAddress: Address       = ethKeyPairExt.toEthWavesAddress
-  val firstTxParticipantEthereumPublicKey: Array[Byte] = firstTxParticipantEthereum.getPublicKey.toByteArray
-  val ethKeyPair: SeedKeyPair                          = SeedKeyPair.apply(firstTxParticipantEthereum.getPrivateKeyBytes33)
   val firstTxParticipantBalanceBefore: Long            = 20.waves
   val secondTxParticipant: SeedKeyPair                 = TxHelpers.signer(3)
   val secondTxParticipantAddress: Address              = secondTxParticipant.toAddress
@@ -347,21 +340,6 @@ class BlockchainUpdatesTestBase extends FreeSpec with WithBUDomain with ScalaFut
     )
     checkAssetsStateUpdates(assetDetails.before, firstToken, isNft = false, firstTokenQuantity)
     checkAssetsStateUpdates(assetDetails.after, firstToken, isNft = false, firstTokenQuantity)
-  }
-
-  protected def checkEthereumTransfer(append: Append, ethereumTransfer: EthereumTransaction, ethAddress: Address)(implicit pos: Position): Unit = {
-    val firstTxParticipantBalanceAfter = firstTxParticipantBalanceBefore - ethereumTransfer.fee
-    val recipientTokenBalanceAfter     = secondTokenQuantity - amount
-
-    checkEthereumTransaction(append.transactionIds.head, append.transactionAt(0), ethereumTransfer)
-    checkBalances(
-      filterOutMinerBalanceUpdates(append),
-      Map(
-        (ethAddress, Waves)                            -> (firstTxParticipantBalanceBefore, firstTxParticipantBalanceAfter),
-        (ethAddress, secondTokenAsset)                 -> (secondTokenQuantity, recipientTokenBalanceAfter),
-        (secondTxParticipantAddress, secondTokenAsset) -> (0, amount)
-      )
-    )
   }
 
   def testInvoke(issue: IssueTransaction, invoke: Transaction, balances: Seq[AddrWithBalance])(

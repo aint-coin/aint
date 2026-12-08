@@ -33,7 +33,7 @@ import monix.execution.ExecutionModel.SynchronousExecution
 import monix.execution.Scheduler
 import monix.reactive.subjects.ConcurrentSubject
 import org.apache.commons.io.FileUtils
-import org.web3j.crypto.{ECKeyPair, RawTransaction}
+import org.web3j.crypto.ECKeyPair
 
 import java.io.BufferedOutputStream
 import java.nio.file.Files
@@ -185,16 +185,6 @@ class BlockchainGenerator(wavesSettings: AintSettings) extends ScorexLogging {
       case GenTx(t: BurnTransaction, Right(signer))        => t.copy(timestamp = time.correctedTime()).signWith(signer.privateKey)
       case GenTx(t: CreateAliasTransaction, Right(signer)) => t.copy(timestamp = time.correctedTime()).signWith(signer.privateKey)
       case GenTx(t: DataTransaction, Right(signer))        => t.copy(timestamp = time.correctedTime()).signWith(signer.privateKey)
-      case GenTx(t: EthereumTransaction, Left(signer)) =>
-        val correctedTimeRawTx = RawTransaction.createTransaction(
-          BigInt(time.correctedTime()).bigInteger,
-          t.underlying.getGasPrice,
-          t.underlying.getGasLimit,
-          t.underlying.getTo,
-          t.underlying.getValue,
-          t.underlying.getData
-        )
-        EthTxGenerator.signRawTransaction(signer, t.chainId)(correctedTimeRawTx)
       case GenTx(t: ExchangeTransaction, Right(signer))     => t.copy(timestamp = time.correctedTime()).signWith(signer.privateKey)
       case GenTx(t: InvokeScriptTransaction, Right(signer)) => t.copy(timestamp = time.correctedTime()).signWith(signer.privateKey)
       case GenTx(t: IssueTransaction, Right(signer))        => t.copy(timestamp = time.correctedTime()).signWith(signer.privateKey)

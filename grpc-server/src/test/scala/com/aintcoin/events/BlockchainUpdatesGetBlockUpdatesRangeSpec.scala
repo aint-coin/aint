@@ -9,7 +9,7 @@ import com.aintcoin.test.DomainPresets.*
 import com.aintcoin.transaction.Asset.Waves
 import com.aintcoin.transaction.assets.IssueTransaction
 import com.aintcoin.transaction.assets.exchange.{ExchangeTransaction, Order, OrderType}
-import com.aintcoin.transaction.{EthTxGenerator, EthereumTransaction, TxHelpers, TxVersion}
+import com.aintcoin.transaction.{TxHelpers, TxVersion}
 import com.wavesplatform.events.protobuf.BlockchainUpdated as PBBlockchainUpdated
 
 class BlockchainUpdatesGetBlockUpdatesRangeSpec extends BlockchainUpdatesTestBase {
@@ -292,30 +292,6 @@ class BlockchainUpdatesGetBlockUpdatesRangeSpec extends BlockchainUpdatesTestBas
       } { getBlockUpdateRange =>
         val append = getBlockUpdateRange.apply(3).getAppend
         checkUpdateAssetInfo(append, updateAssetInfo)
-      }
-    }
-
-    "BU-190. Return correct data for EthereumTransfer" in {
-      val ethereumTransfer: EthereumTransaction =
-        EthTxGenerator.generateEthTransfer(firstTxParticipantEthereum, secondTxParticipantAddress, amount, secondTokenAsset)
-      val ethAddress = ethereumTransfer.senderAddress.value()
-      val transfer = TxHelpers.transfer(secondTxParticipant, ethAddress, secondTokenQuantity, secondTokenAsset)
-
-      withGenerateGetBlockUpdateRange(
-        GetBlockUpdatesRangeRequest.of(1, 4),
-        settings = currentSettings.addFeatures(BlockchainFeatures.SmartAccounts),
-        balances = Seq(
-          AddrWithBalance(ethAddress, firstTxParticipantBalanceBefore),
-          AddrWithBalance(secondTxParticipantAddress, secondTxParticipantBalanceBefore)
-        )
-      ) { d =>
-        d.appendKeyBlock()
-        d.appendBlock(secondToken, transfer)
-        d.appendBlock(ethereumTransfer)
-        d.appendBlock()
-      } { getBlockUpdateRange =>
-        val append = getBlockUpdateRange.apply(3).getAppend
-        checkEthereumTransfer(append, ethereumTransfer, ethAddress)
       }
     }
 

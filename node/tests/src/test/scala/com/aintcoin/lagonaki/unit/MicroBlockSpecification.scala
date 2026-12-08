@@ -4,15 +4,12 @@ import com.aintcoin.account.{KeyPair, PublicKey}
 import com.aintcoin.block.serialization.MicroBlockSerializer
 import com.aintcoin.block.{Block, BlockEndorsement, FinalizationVoting, MicroBlock}
 import com.aintcoin.common.state.ByteStr
-import com.aintcoin.common.utils.Base64
 import com.aintcoin.common.utils.EitherExt2.*
 import com.aintcoin.crypto.DigestLength
 import com.aintcoin.crypto.bls.{BlsKeyPair, BlsSignature}
 import com.aintcoin.mining.Miner
-import com.wavesplatform.protobuf.block.{PBFinalizationVotings, PBMicroBlocks, SignedMicroBlock}
-import com.wavesplatform.protobuf.transaction.{PBSignedTransaction, PBTransactions}
-import com.wavesplatform.protobuf.utils.PBUtils
-import com.aintcoin.state.{GeneratorIndex, GenesisBlockHeight, Height}
+import com.wavesplatform.protobuf.block.{PBMicroBlocks, SignedMicroBlock}
+import com.aintcoin.state.{GeneratorIndex, Height}
 import com.aintcoin.test.*
 import com.aintcoin.transaction.*
 import com.aintcoin.transaction.Asset.{IssuedAsset, Waves}

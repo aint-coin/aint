@@ -5,7 +5,6 @@ import com.typesafe.scalalogging.Logger
 import com.aintcoin.account.{Address, KeyPair, SeedKeyPair}
 import com.aintcoin.common.state.ByteStr
 import com.aintcoin.common.utils.EitherExt2.explicitGet
-import com.aintcoin.common.utils.Base58
 import com.aintcoin.generator.config.ConfigReaders
 import com.aintcoin.generator.utils.{Gen, Universe}
 import com.aintcoin.lang.ValidationError
@@ -25,7 +24,6 @@ import com.aintcoin.transaction.transfer.*
 import com.aintcoin.transaction.transfer.MassTransferTransaction.ParsedTransfer
 import com.aintcoin.utils.NTP
 import org.slf4j.LoggerFactory
-import org.web3j.crypto.Bip32ECKeyPair
 import pureconfig.ConfigReader
 
 import java.nio.file.{Files, Paths}
@@ -318,37 +316,6 @@ class NarrowTransactionGenerator(
             )
           )
 
-        case TransactionType.Ethereum =>
-          import EthTxGenerator.Arg
-
-          val script   = randomFrom(settings.scripts).get
-          val function = randomFrom(script.functions).get
-          val sender   = randomFrom(accounts).get
-          val ethArgs = for {
-            ScriptSettings.Function.Arg(argType, value) <- function.args
-          } yield argType.toLowerCase match {
-            case "integer" | "int" | "long" | "int64" | "uint64" => Arg.Integer(value.toLong)
-            case "bigint" | "int256" | "uint256"                 => Arg.BigInteger(BigInt(Base58.decode(value)))
-            case "string"                                        => Arg.Str(value)
-            case "boolean" | "bool"                              => Arg.Bool(value.toBoolean)
-            case "binary"                                        => Arg.Bytes(ByteStr(Base58.decode(value)))
-          }
-
-          val asset = randomFrom(Universe.IssuedAssets.filter(a => script.paymentAssets.contains(a.name.toStringUtf8)))
-            .fold(Waves: Asset)(tx => IssuedAsset(tx.id()))
-
-          logOption(
-            Right(
-              EthTxGenerator.generateEthInvoke(
-                Bip32ECKeyPair.generateKeyPair(sender.seed),
-                GeneratorSettings.toKeyPair(script.dappAccount).toAddress,
-                function.name,
-                ethArgs,
-                Seq(InvokeScriptTransaction.Payment(random.nextInt(5000), asset))
-              )
-            )
-          )
-
         case TransactionType.SetScript =>
           for {
             sender <- randomFrom(preconditions.setScriptAccounts)
@@ -617,26 +584,6 @@ object NarrowTransactionGenerator extends ConfigReaders {
 
     val leaseRecipient = GeneratorSettings.toKeyPair("lease recipient")
 
-    val fundEthereumAddresses = accounts.map { kp =>
-      import com.aintcoin.transaction.utils.EthConverters.*
-      val ethAccount = kp.toEthWavesAddress
-      TransferTransaction
-        .create(
-          TxVersion.V1,
-          accounts.head.publicKey,
-          ethAccount,
-          Waves,
-          100_0000_0000L,
-          Waves,
-          500000L,
-          ByteStr.empty,
-          System.currentTimeMillis(),
-          Proofs.empty
-        )
-        .map(_.signWith(accounts.head.privateKey))
-        .explicitGet()
-    }
-
     val setPredefScripts = settings.scripts.collect {
       case s if s.scriptFile.nonEmpty =>
         val transferTx = TransferTransaction
@@ -664,7 +611,7 @@ object NarrowTransactionGenerator extends ConfigReaders {
         Seq(transferTx, scriptTx)
     }.flatten
 
-    val initialTxs     = fundEthereumAddresses ++ setPredefScripts ++ tradeAsset.fold(Seq.empty[Transaction])(Seq(_)) ++ setScriptInitTxs
+    val initialTxs     = setPredefScripts ++ tradeAsset.fold(Seq.empty[Transaction])(Seq(_)) ++ setScriptInitTxs
     val tailInitialTxs = tradeTailInitTxs ++ setScriptTailInitTxs
     val preconditions  = Preconditions(leaseRecipient, tradeAsset, setScriptAccounts, setScriptAssets)
 

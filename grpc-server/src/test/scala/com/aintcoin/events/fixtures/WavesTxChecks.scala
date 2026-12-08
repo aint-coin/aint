@@ -20,7 +20,7 @@ import com.aintcoin.transaction.assets.exchange.ExchangeTransaction
 import com.aintcoin.transaction.lease.{LeaseCancelTransaction, LeaseTransaction}
 import com.aintcoin.transaction.smart.{InvokeScriptTransaction, SetScriptTransaction}
 import com.aintcoin.transaction.transfer.{MassTransferTransaction, TransferTransaction}
-import com.aintcoin.transaction.{Asset, CreateAliasTransaction, DataTransaction, EthereumTransaction, TransactionBase}
+import com.aintcoin.transaction.{Asset, CreateAliasTransaction, DataTransaction, TransactionBase}
 import org.scalactic.source.Position
 import org.scalatest.OptionValues
 import org.scalatest.matchers.should.Matchers
@@ -232,17 +232,6 @@ object WavesTxChecks extends Matchers with OptionValues {
     }
   }
 
-  def checkEthereumInvokeTransaction(actualId: ByteString, actual: SignedTransaction, expected: EthereumTransaction, publicKeyHash: Array[Byte])(
-      implicit pos: Position
-  ): Unit = {
-    checkBaseTx(actualId, actual, expected)
-    actual.transaction.wavesTransaction.value.data match {
-      case Data.InvokeScript(value) =>
-        value.dApp.get.getPublicKeyHash.toByteArray shouldBe publicKeyHash
-      case _ => fail("not a InvokeScript transaction")
-    }
-  }
-
   def checkInvokeBaseTransactionMetadata(transactionMetadata: TransactionMetadata, expected: InvokeScriptTransaction)(implicit
       pos: Position
   ): Unit = {
@@ -251,24 +240,6 @@ object WavesTxChecks extends Matchers with OptionValues {
     transactionMetadata.senderAddress.toByteArray shouldBe expected.senderAddress.bytes
     invokeScript.dAppAddress.toByteArray shouldBe expected.dApp.bytes
     invokeScript.functionName shouldBe expected.funcCallOpt.get.function.funcName
-  }
-
-  def checkEthereumInvokeBaseTransactionMetadata(
-      transactionMetadata: TransactionMetadata,
-      expected: EthereumTransaction,
-      funcName: String,
-      dAppAddress: Address
-  )(implicit
-      pos: Position
-  ): Unit = {
-    val ethereumMetadata = transactionMetadata.getEthereum
-
-    transactionMetadata.senderAddress.toByteArray shouldBe expected.senderAddress.value().bytes
-    ethereumMetadata.getInvoke.dAppAddress.toByteArray shouldBe dAppAddress.bytes
-    ethereumMetadata.getInvoke.functionName shouldBe funcName
-    ethereumMetadata.fee shouldBe expected.fee
-    ethereumMetadata.timestamp shouldBe expected.timestamp
-    ethereumMetadata.senderPublicKey.toByteArray shouldBe expected.sender.arr
   }
 
   def checkArguments(expectedValues: List[Any], actualArguments: List[Any]): Unit = {
@@ -380,13 +351,6 @@ object WavesTxChecks extends Matchers with OptionValues {
 
   def checkInvokeScriptResultLeaseCancel(leasesCancel: InvokeScriptResult.LeaseCancel, leaseId: Array[Byte]): Unit = {
     leasesCancel.leaseId.toByteArray shouldBe leaseId
-  }
-
-  def checkEthereumTransaction(actualId: ByteString, actual: SignedTransaction, expected: EthereumTransaction)(implicit pos: Position): Unit = {
-    checkBaseTx(actualId, actual, expected)
-    withClue("ethereum transaction bytes") {
-      actual.transaction.ethereumTransaction.value.toByteArray shouldBe expected.bytes()
-    }
   }
 
   class BalanceUpdateMatcher(expected: Map[(Address, Asset), (Long, Long)]) extends Matcher[Seq[BalanceUpdate]] {
