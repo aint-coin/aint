@@ -1,5 +1,5 @@
 ---
-purpose: Implementation notes for the sbt build (sbt 2 migration, publishing, Global settings, test concurrency limits) and the docker image build
+purpose: Implementation notes for the sbt build (sbt 2 migration, publishing, Global settings, test concurrency limits), the docker image build and the JVM options every node launch path needs
 ---
 
 # Build tooling
@@ -78,3 +78,9 @@ The image creates the `aint` user (999:999) and `entrypoint.sh` re-execs itself 
 - `docker exec` still runs as root by default; node-it's `restartNode` relies on that to `sed -i` the entrypoint.
 - The entrypoint's own options are a bash array. Only the operator's `JAVA_OPTS` is re-split, with `xargs`, so a quoted value containing spaces (node-it's `renderProperties` quotes those) reaches java as one argument, and an unbalanced quote stops the start instead of starting java without its options. The wallet seed and password are appended as array elements after that, so any character in them is passed as is.
 - node-it's `restartNode` appends options by `sed`-ing the single `${JAVA_OPTS}` in `entrypoint.sh`. That occurrence sits in a heredoc so appended quotes stay literal; keep it the only braced one.
+
+## Module access: node code needs two `--add-opens`, and every launch path must pass them
+
+`node` uses JDK-internal APIs that JDK 17 does not export to the unnamed module. `database/package.scala` takes RocksDB key and value buffers from `sun.nio.ch.Util` (`getTemporaryDirectBuffer`), which needs `--add-opens=java.base/sun.nio.ch=ALL-UNNAMED`; without it the appender dies on the genesis block with `IllegalAccessError: class com.aintcoin.database.package$ (in unnamed module ...) cannot access class sun.nio.ch.Util (in module java.base)`, which reads like a storage fault but is a launch option missing. `Caches.scala` weighs cache entries with jamm (`MemoryMeter.measureDeep`), which reflects into `java.util.concurrent.atomic`, hence `--add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED`; the test JVMs get both through `forkedTests` in `build.sbt`, with `--add-exports` instead of `--add-opens` for `sun.nio.ch` because scalac refuses to compile against a non-exported package.
+
+There is no single place that could hold them: `node/build.sbt` sets them in `Universal / javaOptions` (the deb and tarball start scripts read `application.ini` from there), `docker/entrypoint.sh` repeats them in `JAVA_ARGS` because the image does not use those scripts, and the assembly fat jar has no start script at all, so `README.md` puts them on the `java` command line. A new way to start the node has to add them too, or the first block it applies fails the same way.

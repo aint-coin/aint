@@ -22,7 +22,16 @@ docker run -d --name aint-node \
 
 All image options (environment variables, volumes, extensions, private network image) are described in [docker/README.md](docker/README.md).
 
-Alternatively, run the `aint-all-*.jar` from [releases](https://github.com/wavesplatform/Waves/releases) on JDK 17 or newer: `java -jar aint-all-X.Y.Z.jar aint.conf` (start from [node/aint-sample.conf](node/aint-sample.conf)). See [how to install a node](https://docs.waves.tech/en/waves-node/how-to-install-a-node/how-to-install-a-node).
+Alternatively, run the `aint-all-*.jar` from [releases](https://github.com/wavesplatform/Waves/releases) on JDK 17 or newer, starting from [node/aint-sample.conf](node/aint-sample.conf). The jar has no start script, so the module access the node needs goes on the command line (the deb package and the image add it for you):
+
+```bash
+java -Xmx2g \
+  --add-opens=java.base/sun.nio.ch=ALL-UNNAMED \
+  --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED \
+  -jar aint-all-X.Y.Z.jar aint.conf
+```
+
+Without the first option the appender fails on the genesis block with `IllegalAccessError: class com.aintcoin.database.package$ ... cannot access class sun.nio.ch.Util`. See [how to install a node](https://docs.waves.tech/en/waves-node/how-to-install-a-node/how-to-install-a-node).
 
 A fresh node downloads and verifies the whole chain. To speed this up, see [synchronizing the blockchain](https://docs.waves.tech/en/waves-node/options-for-getting-actual-blockchain/).
 
